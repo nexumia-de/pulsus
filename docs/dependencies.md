@@ -23,7 +23,7 @@ Only `lib/phosh_toolkit/` is installed; Pulsus uses `settings`
 (`JsonStore`, `app_dir`), `style` (light/dark)
 ([shared code](../../phosh-toolkit/docs/shared-connection.md#used-by))
 and, since `v0.8.1`, `feedback` (Report a Problem…, with its `http`,
-`keyring`, `feedback_dialog` and `feedback_report` modules;
+`keyring`, `feedback_dialog`, `feedback_report` and `feedback_github` modules;
 [feedback](../../phosh-toolkit/docs/feedback.md)).
 GPL-3.0-or-later code may be combined with Pulsus's AGPL-3.0-or-later
 (section 13 of both licences).
@@ -47,10 +47,15 @@ read-only Amazfish folders ([Amazfish's data](amazfish-data.md#flatpak)):
 | Permission | Why |
 |---|---|
 | `--share=network` | **Report a Problem…** creates a GitHub issue through the REST API with the user's own token (libsoup). Nothing else uses it; no health data is ever sent. |
-| `--talk-name=org.freedesktop.secrets` | libsecret keeps that token in the user's keyring (the same grant as the other apps with a keyring). |
+
+The token is kept by libsecret through the Secret portal, which needs no
+D-Bus grant. There is deliberately no `--talk-name=org.freedesktop.secrets`:
+it would let the app read every secret in the user's keyring (Ephyra and
+Nauta keep theirs without it too). Where the portal is missing, the
+toolkit keeps the token in memory until the app quits.
 
 Without a token the dialog opens GitHub's issue form in the browser
-instead, which needs neither. What is sent: the title and text the user
-typed, the app version and the kind of device
+instead, which needs no network permission. What is sent: the title and
+text the user typed, the app version and the kind of device
 ([feedback](../../phosh-toolkit/docs/feedback.md#what-is-sent)). Tests
 and screenshots set `PHOSH_TOOLKIT_TEST_KEYRING=memory`.

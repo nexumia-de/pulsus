@@ -240,9 +240,9 @@ def test_without_a_database(app, monkeypatch, tmp_path):
 
 
 def test_report_a_problem_is_in_the_menu_and_about_has_the_filled_form(
-        app, demo_db, monkeypatch):
+        app, demo_db):
     from phosh_toolkit import feedback
-    from pulsus import VERSION
+    from pulsus import REPO, VERSION, VERSION_LABEL
     assert app.lookup_action("report-problem") is not None
     window = new_window(app, demo_db)
     menu = window.menu_model()
@@ -254,7 +254,7 @@ def test_report_a_problem_is_in_the_menu_and_about_has_the_filled_form(
     assert labels.index("Report a Problem…") + 1 == len(labels) - 1  # before About
     app.activate_action("about", None)
     iterate()
-    expected = feedback.issue_url("nexumia-de/pulsus", VERSION)
+    expected = feedback.issue_url(REPO, VERSION_LABEL)
     assert app.about.get_issue_url() == expected
     assert expected.startswith("https://github.com/nexumia-de/pulsus/issues/new")
     assert "template=bug.yml" in expected and f"version={VERSION}" in expected

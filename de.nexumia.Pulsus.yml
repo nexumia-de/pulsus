@@ -13,10 +13,11 @@ finish-args:
   - --filesystem=~/.local/share/harbour-amazfish:ro
   - --filesystem=~/.var/app/uk.co.piggz.amazfish/data/harbour-amazfish:ro
   # Only for "Report a Problem…" (docs/dependencies.md#permissions): the
-  # issue goes to GitHub with the user's own token, which lives in the
-  # keyring (libsecret through the Secret portal). No health data is sent.
+  # issue goes to GitHub with the user's own token. The token is kept
+  # through the Secret portal, which needs no D-Bus grant; no
+  # --talk-name=org.freedesktop.secrets, which would open the user's whole
+  # keyring. No health data is sent.
   - --share=network
-  - --talk-name=org.freedesktop.secrets
 cleanup:
   - /include
   - /lib/pkgconfig

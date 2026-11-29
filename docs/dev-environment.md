@@ -17,7 +17,8 @@ package; not needed for development).
 # Host packages (Ubuntu 24.04)
 
 After `bash ../phosh-toolkit/setup.sh`: `python3-pytest xvfb`, and
-`gir1.2-soup-3.0 gir1.2-secret-1` for the toolkit's feedback module. The
+`gir1.2-soup-3.0 gir1.2-secret-1 glib-networking` for the toolkit's
+feedback module (`glib-networking` gives libsoup HTTPS). The
 cloud image's default `python3` has no `gi`; use `/usr/bin/python3.12`.
 Pycairo is not installed and not needed (charts use `Gsk`).
 

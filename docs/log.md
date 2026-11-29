@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-11-29
+* **Update**: phosh-toolkit pin raised from `v0.4.0` to `v0.8.1` (manifest, [dependencies](dependencies.md); bot pull request #16). Of the `settings` and `style` modules, the only ones Pulsus uses, only `settings.JsonStore` changed: `settings.json` is now written and kept with mode 600; its content and format are unchanged, and an existing file loads as before. The new `phosh_toolkit.feedback` (Report a Problem) is not adopted yet. Internal change, no changelog fragment.
+
 ## 2026-11-22
 * **Update**: [Owner checks](owner-checks.md#workout-route-and-zones-5): what to compare on the phone for the workout route and zones (#5) and the Summary (#6); both were tested only with recorded GPX files and the demo person.
 * **Update**: [How Pulsus shows the data](visualisation.md#pages): the Summary page (#6) with the last seven complete days against the four weeks before, the step-goal streak and the user's records, and its card on Today (`pulsus/insight.py`, `pulsus/summary.py`). With #5 this finishes M2 ([roadmap](roadmap.md)). Checked at 360×900 and 1000×700; a new store screenshot `summary`.

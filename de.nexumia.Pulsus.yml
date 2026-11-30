@@ -12,14 +12,19 @@ finish-args:
   # installed as a system package, and from Flathub.
   - --filesystem=~/.local/share/harbour-amazfish:ro
   - --filesystem=~/.var/app/uk.co.piggz.amazfish/data/harbour-amazfish:ro
-  # No network, no D-Bus names: Pulsus only reads and shows.
+  # Only for "Report a Problem…" (docs/dependencies.md#permissions): the
+  # issue goes to GitHub with the user's own token. The token is kept
+  # through the Secret portal, which needs no D-Bus grant; no
+  # --talk-name=org.freedesktop.secrets, which would open the user's whole
+  # keyring. No health data is sent.
+  - --share=network
 cleanup:
   - /include
   - /lib/pkgconfig
   - '*.a'
   - '*.la'
 # Everything else Pulsus needs is in the GNOME runtime (GTK, libadwaita,
-# Python with sqlite3). Inventory: docs/dependencies.md.
+# libsoup, libsecret, Python with sqlite3). Inventory: docs/dependencies.md.
 modules:
   # Shared settings and style code (phosh-toolkit
   # docs/shared-connection.md), next to Pulsus's package in site-packages.

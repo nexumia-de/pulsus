@@ -1,5 +1,6 @@
 """Shared fixtures: private XDG directories and the demo database
 (pulsus.demo), made once per test session."""
+import os
 import sys
 from pathlib import Path
 
@@ -8,6 +9,9 @@ import pytest
 # The shared package from the sibling checkout (CI checks it out at the
 # commit the Flatpak manifest pins and sets PYTHONPATH).
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "phosh-toolkit" / "lib"))
+# "Report a Problem…" must never reach the real keyring: set for the whole
+# session, also for the module-scoped Application that outlives a test.
+os.environ["PHOSH_TOOLKIT_TEST_KEYRING"] = "memory"
 
 from pulsus import demo  # noqa: E402
 

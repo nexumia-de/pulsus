@@ -51,54 +51,61 @@
   <screenshots>
     <screenshot type="default">
       <caption>Today at a glance</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.2.0/today-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/today-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Today at a glance</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.2.0/today-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/today-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Steps of the last 30 days against your goal</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.2.0/steps-month-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/steps-month-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Steps of the last 30 days against your goal</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.2.0/steps-month-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/steps-month-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Resting heart rate in your own normal range</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.2.0/heart-rate-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/heart-rate-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Resting heart rate in your own normal range</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.2.0/heart-rate-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/heart-rate-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Last night's sleep</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.2.0/sleep-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/sleep-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Last night's sleep</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.2.0/sleep-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/sleep-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A workout with its route and heart rate</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.2.0/workout-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/workout-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A workout with its route and heart rate</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.2.0/workout-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/workout-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>The last 7 days, your step goal streak and your records</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.2.0/summary-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/summary-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>The last 7 days, your step goal streak and your records</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.2.0/summary-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/summary-desktop-light.png</image>
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.3.0" date="2026-11-30">
+      <description>
+        <ul>
+          <li>You can report a problem or share an idea from the main menu with Report a Problem…, without leaving the app.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-11-22">
       <description>
         <ul>

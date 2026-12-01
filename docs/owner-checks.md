@@ -10,9 +10,10 @@ generated: { by: claude-code/2.1.318, at: 2026-11-22T02:00:00Z }
 
 An agent in the cloud has no phone, no watch, no real health data and
 no secrets. Each list below is the part of a closed issue that needs
-one of them. Nothing here was checked on a device. Report results as
-"matches" or "off by …" only; real values never go into an issue, the
-repository or a log.
+one of them. Only the points marked "phone 2026-12-01" were run on the
+phone, by an agent with demo data; nothing was checked with the real
+watch data. Report results as "matches" or "off by …" only; real
+values never go into an issue, the repository or a log.
 
 # Real data on the phone (#1)
 
@@ -34,6 +35,9 @@ are 0 or 255 ([what it shows](amazfish-data.md#checking-on-the-phone)).
 - [ ] Speed: Today and each Year view open in about a second with the
       full history. In the cloud a year of demo data stays well under
       two seconds per page (`tests/test_speed.py`); the phone is slower.
+      (phone 2026-12-01, a year of demo data in the installed 0.3.0:
+      Today's queries 0.41 s, the slowest Year view (heart rate)
+      0.80 s, the others ≤ 0.28 s; owner: confirm with the real history.)
 
 A value that is off becomes a new issue with the label `on device`,
 without the real numbers.
@@ -78,13 +82,18 @@ the Balance's own tracks was not seen.
 - [ ] Distance and the time per kilometre are close to the watch's.
 - [ ] The maximum heart rate under Preferences is plausible (or set
       your own); the minutes per zone roughly match the watch.
-- [ ] A workout without GPS shows no route card and no error.
+- [x] A workout without GPS shows no route card and no error.
+      (phone 2026-12-01: demo database with the latest run's track
+      removed, `PULSUS_DATABASE`, 0.3.0: heart rate and zones only, no
+      route card, nothing in the log.)
 
 # Summary (#6)
 
 - [ ] Summary ▸ last 7 days, the step-goal streak and the records match
       what the watch and Amazfish show for the same days.
 - [ ] Summary opens quickly with the full history.
+      (phone 2026-12-01: `summary.gather` on a year of demo data
+      0.01 s; owner: confirm with the real history.)
 
 # First release (#3)
 
@@ -94,8 +103,11 @@ Health (Nightly) (seen 2026-11-22).
 - [ ] Import `.github/rulesets/main.json` as the ruleset for `main`
       (Settings ▸ Rules ▸ Rulesets ▸ Import), if not done yet; an agent
       cannot see or change the repository's rulesets.
-- [ ] Install Watch Health on the phone from <https://flatpak.nexumia.de/>
+- [x] Install Watch Health on the phone from <https://flatpak.nexumia.de/>
       and start it once; then go on with the list for #1 above.
+      (phone 2026-12-01: 0.3.0 from the `nexumia` remote is installed
+      and starts in a headless cage with empty data directories and the
+      Amazfish paths blocked; the list for #1 is the owner's.)
 - [ ] Merge the next release pull request (`release/v…`) and push its
       tag when the changes of this file's pull request should reach the
       stable app.

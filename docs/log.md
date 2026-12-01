@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-01
+* **Update**: [Owner checks](owner-checks.md): the points that need the phone but no real data were run on the phone by an agent (installed 0.3.0, headless cage, empty data directories, Amazfish's paths not reachable): the app starts, a workout without a track shows no route card, and on a year of demo data Today's queries take 0.41 s, the slowest Year view 0.80 s and the Summary 0.01 s. Everything with the owner's watch data stays open.
+
 ## 2026-11-29
 * **Update**: phosh-toolkit pin raised from `v0.4.0` to `v0.8.1` (manifest, [dependencies](dependencies.md); bot pull request #16). Of the `settings` and `style` modules, the only ones Pulsus uses, only `settings.JsonStore` changed: `settings.json` is now written and kept with mode 600; its content and format are unchanged, and an existing file loads as before. The new `phosh_toolkit.feedback` (Report a Problem) is not adopted yet. Internal change, no changelog fragment.
 * **Update**: review of Report a Problem… (#15): the Flatpak no longer asks for `--talk-name=org.freedesktop.secrets` (the Secret portal needs no grant, the name would open the whole keyring), the manifest test now allows exactly the expected `finish-args` ([permissions](dependencies.md#permissions)); the About dialog's bug form gets the same version as the dialog (with the nightly commit); `pulsus.REPO` names the repository once; [dev environment](dev-environment.md) lists `glib-networking`.

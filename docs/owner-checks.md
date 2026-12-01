@@ -10,9 +10,10 @@ generated: { by: claude-code/2.1.318, at: 2026-11-22T02:00:00Z }
 
 An agent in the cloud has no phone, no watch, no real health data and
 no secrets. Each list below is the part of a closed issue that needs
-one of them. Nothing here was checked on a device. Report results as
-"matches" or "off by …" only; real values never go into an issue, the
-repository or a log.
+one of them. Only the points marked "phone 2026-12-01" were run on the
+phone, by an agent with demo data; nothing was checked with the real
+watch data. Report results as "matches" or "off by …" only; real
+values never go into an issue, the repository or a log.
 
 # Real data on the phone (#1)
 

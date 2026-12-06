@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-06
+* **Update**: the reusable workflows of phosh-toolkit are pinned to v0.10.0 (`3cf8d3f`, before v0.8.1). Its Flatpak workflow takes each screenshot once (phone, light) on a pull request instead of at every size and colour scheme, and a newer push cancels the builds of the older one; release pull requests, pushes to the default branch and tags are unchanged. The `phosh-toolkit` module in the manifest stays at its tag.
+
 ## 2026-12-01
 * **Update**: [Owner checks](owner-checks.md): the points that need the phone but no real data were run on the phone by an agent (installed 0.3.0, headless cage, empty data directories, Amazfish's paths not reachable): the app starts, a workout without a track shows no route card, and on a year of demo data Today's queries take 0.41 s, the slowest Year view 0.80 s and the Summary 0.01 s. Everything with the owner's watch data stays open. The file's introduction now says which points ran on the phone instead of "nothing was checked on a device".
 

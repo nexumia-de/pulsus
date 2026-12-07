@@ -92,6 +92,9 @@ class Source(GObject.Object):
         if self.store is None:
             self.error = ("Amazfish is saving data. Watch Health tries again "
                           "in a moment.")
+        elif self._tries >= TRIES:
+            # Out of tries with old data: say so, as for any failure (#33).
+            self.error = "Amazfish was saving data during every try"
         if self._tries < TRIES and not self._timeout:
             self._timeout = GLib.timeout_add(SETTLE_MS, self._on_settled)
 
@@ -120,7 +123,14 @@ class Source(GObject.Object):
             self.emit("changed")
         return GLib.SOURCE_REMOVE
 
+    @property
+    def waiting(self):
+        """A new snapshot is due within SETTLE_MS (Amazfish is writing)."""
+        return bool(self._timeout)
+
     def refresh(self):
-        """Check now (the window came back to the front)."""
+        """Check now (the window came back to the front, Try Again); a
+        copy Amazfish writes into gets its TRIES again."""
+        self._tries = 0
         if self.reload():
             self.emit("changed")

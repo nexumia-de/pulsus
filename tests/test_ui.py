@@ -238,6 +238,42 @@ def test_a_failed_snapshot_shows_a_banner_with_try_again(app, tmp_path):
     window.destroy()
 
 
+def test_try_again_while_amazfish_writes(app, tmp_path, monkeypatch):
+    """Try Again during one of Amazfish's commits waits for it instead of
+    saying it failed; a copy that never gets a quiet moment shows the
+    banner instead of staying silent (#33)."""
+    import sqlite3
+    from pulsus import demo
+    from pulsus.data.source import TRIES
+    db = demo.create(tmp_path / "amazfish.kexi", days=3)
+    window = new_window(app, db)
+    old = window.source.store
+    toasts = []
+    monkeypatch.setattr(window, "toast", toasts.append)
+    writer = sqlite3.connect(db)
+    writer.execute("BEGIN")
+    writer.execute("INSERT INTO mi_band_activity (timestamp, steps) VALUES (1, 5)")
+    window.try_again()
+    assert toasts == ["Amazfish is saving data. Watch Health tries again in a moment."]
+    for _ in range(TRIES - 1):
+        GLib.source_remove(window.source._timeout)
+        window.source._on_settled()
+    iterate()
+    assert not window.source.waiting
+    assert window.source.store is old
+    banner = window.today.banner
+    assert banner.get_revealed()
+    assert banner.get_title().endswith("Amazfish was saving data during every try")
+    writer.commit()
+    writer.close()
+    window.try_again()
+    iterate()
+    assert len(toasts) == 1
+    assert window.source.store is not old
+    assert not banner.get_revealed()
+    window.destroy()
+
+
 def _pass_midnight(monkeypatch):
     """Moves date.today() one day on in every module that asks it."""
     import sys

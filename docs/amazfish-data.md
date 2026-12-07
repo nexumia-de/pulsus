@@ -133,8 +133,12 @@ read Amazfish's newest data: …" with **Try Again**, which takes a
 snapshot at once. That banner replaces the 24-hour "open Amazfish to
 sync" banner, because syncing the watch does not help then, and the line
 at the bottom says "Newest data Watch Health could read from Amazfish".
-A good snapshot clears it (#33). A failed copy never leaves its `.tmp`
-file behind, also when the final rename fails.
+A good snapshot clears it (#33). The banner also shows when Amazfish
+was writing during all five tries while an old snapshot exists. Try
+Again gives the copy its five tries again; when Amazfish is writing at
+that moment, a toast says that Watch Health tries again in a moment.
+A failed copy never leaves its `.tmp` file behind, also when the final
+rename fails.
 
 ## Checking on the phone
 

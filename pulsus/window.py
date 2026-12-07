@@ -121,7 +121,9 @@ class Window(Adw.ApplicationWindow):
     def try_again(self):
         """Today's banner after a failed snapshot."""
         self.source.refresh()
-        if self.source.error:
+        if self.source.waiting:
+            self.toast("Amazfish is saving data. Watch Health tries again in a moment.")
+        elif self.source.error:
             self.toast("Watch Health still can't read Amazfish's data")
 
     def _pages(self):

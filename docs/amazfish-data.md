@@ -193,4 +193,9 @@ shows no sleep for the Balance**. Pulsus reads 120 as asleep and builds
 the night's main sleep (`data/sleep.py`): the night runs from
 noon to noon and belongs to the morning's date; asleep minutes closer
 than 60 min form one sleep; the sleep with the most asleep time is the
-night's, if it has at least 20 min. Pulsus shows asleep and awake only.
+night's, if it has at least 20 min. Every other sleep of at least
+20 min that starts at 18:00 or later and lies within 3 h of the night
+joins it, so a wake-up of an hour or more at 3 a.m. stays awake time in
+the night instead of cutting it in two (#30); afternoon naps stay out.
+Asleep minutes between the night's first and last minute count as
+asleep. Pulsus shows asleep and awake only.

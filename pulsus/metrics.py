@@ -60,7 +60,8 @@ METRICS = (
     Metric("sleep", "Sleep", "pulsus-sleep-symbolic", "h",
            "mi_band_activity", "daily_sleep", "bars", "sleep",
            "Time asleep in the night's main sleep, from the minutes the watch "
-           "marked as asleep. Amazfish does not store sleep stages for this "
+           "marked as asleep. Wake-ups in the night count as awake; "
+           "naps before 6 p.m. are left out. Amazfish does not store sleep stages for this "
            "watch, so Watch Health shows asleep and awake only.", digits=1),
     Metric("stress", "Stress", "pulsus-stress-symbolic", "",
            "stress", "daily_stress", "dots", "stress",

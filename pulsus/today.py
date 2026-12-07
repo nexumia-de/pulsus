@@ -154,7 +154,9 @@ class TodayPage(Adw.NavigationPage):
                     latest = minute
                     break
         if value is None:
-            card.show("–", "", "No heart rate stored for this day.",
+            measured = self.day in store.daily_heart_rate_range(self.day, self.day)
+            card.show("–", "", "Too few readings while asleep for a resting heart "
+                      "rate." if measured else "No heart rate stored for this day.",
                       spark_series(daily, self.day, "dots"), "no data")
             return
         context = self._normal(metric, daily, value)

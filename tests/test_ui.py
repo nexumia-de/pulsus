@@ -195,6 +195,27 @@ def test_new_snapshot_refreshes_the_pages(app, tmp_path):
     window.destroy()
 
 
+def test_today_without_sleep_has_no_resting_heart_rate(app, tmp_path):
+    """Worn today only while awake: "–", not the lowest awake pulse (#31)."""
+    import sqlite3
+    from datetime import date, datetime, time
+    from pulsus import demo
+    from pulsus.data.values import KIND_SLEEP
+    db = demo.create(tmp_path / "amazfish.kexi", days=3)
+    midnight = int(datetime.combine(date.today(), time()).timestamp())
+    con = sqlite3.connect(db)
+    con.execute("UPDATE mi_band_activity SET raw_kind = 80 "
+                "WHERE raw_kind = ? AND timestamp >= ?", (KIND_SLEEP, midnight))
+    con.commit()
+    con.close()
+    window = new_window(app, db)
+    card = visible(window).metric_cards["heart-rate"]
+    assert card.get_parent().get_visible()
+    assert card.value.get_label() == "–"
+    assert "Too few readings while asleep" in card.context.get_label()
+    window.destroy()
+
+
 def test_first_snapshot_waits_while_amazfish_writes(app, tmp_path):
     """Started during one of Amazfish's commits: no copy of the half
     written file; the retry shows Today (#29)."""

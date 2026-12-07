@@ -28,6 +28,10 @@ class Window(Adw.ApplicationWindow):
         source.connect("notify::error", self._on_error)
         # Back in front: Amazfish may have synced meanwhile.
         self.connect("notify::is-active", self._on_active)
+        # Past midnight Today also moves on while the window stays in front
+        # and Amazfish does not sync (#32); seconds timers are batched.
+        self._clock = GLib.timeout_add_seconds(60, self._on_clock)
+        self.connect("destroy", lambda *_: GLib.source_remove(self._clock))
         self._show_root()
 
     def menu_model(self):
@@ -90,7 +94,14 @@ class Window(Adw.ApplicationWindow):
 
     def _on_active(self, *_):
         if self.is_active() and self.source.found:
+            # After midnight Today moves on even if Amazfish has not synced.
+            self._on_clock()
             self.source.refresh()
+
+    def _on_clock(self):
+        if self.today is not None and self.today.date_changed():
+            self.today.refresh()
+        return GLib.SOURCE_CONTINUE
 
     def _on_changed(self, *_):
         """A new snapshot: refresh every page on the stack, or show Today

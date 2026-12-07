@@ -17,7 +17,7 @@ installs no licence files.
 
 | Module | Version | Licence | Licence files |
 |---|---|---|---|
-| `phosh-toolkit` | tag `v0.8.1` (commit `1910057`) | GPL-3.0-or-later (own code, same author) | `LICENSE` → `/app/share/licenses/<app id>/phosh-toolkit/` |
+| `phosh-toolkit` | tag `v0.10.0` (commit `3cf8d3f`) | GPL-3.0-or-later (own code, same author) | `LICENSE` → `/app/share/licenses/<app id>/phosh-toolkit/` |
 
 Only `lib/phosh_toolkit/` is installed; Pulsus uses `settings`
 (`JsonStore`, `app_dir`), `style` (light/dark)
@@ -46,7 +46,7 @@ read-only Amazfish folders ([Amazfish's data](amazfish-data.md#flatpak)):
 
 | Permission | Why |
 |---|---|
-| `--share=network` | **Report a Problem…** creates a GitHub issue through the REST API with the user's own token (libsoup). Nothing else uses it; no health data is ever sent. |
+| `--share=network` | **Report a Problem…** creates a GitHub issue through the REST API with the user's own token (libsoup); its save icon asks GitHub whose the typed token is (`GET /user`) before it keeps it. Nothing else uses it; no health data is ever sent. |
 
 The token is kept by libsecret through the Secret portal, which needs no
 D-Bus grant. There is deliberately no `--talk-name=org.freedesktop.secrets`:

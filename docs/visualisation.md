@@ -75,8 +75,9 @@ current versions), on 2026-11-04 at the owner's request:
   (of any kind), then for each kind of workout, the kind done most often
   first, its own longest distance and, from workouts of 1 km and more,
   the fastest average pace for kinds on foot (running, walking,
-  treadmill, hiking, indoor walking) or the highest average speed in
-  km/h for cycling; the kind is in the title ("Running: Longest
+  treadmill, hiking and their variants, such as a Zepp OS watch's
+  Outdoor Running) or the highest average speed in km/h for cycling
+  (also Indoor and Outdoor Cycling); the kind is in the title ("Running: Longest
   Distance"), because a ride is always longer and faster than a run
   (#35). Each record has its date; a workout record opens the workout. The Today
   card shows the current streak and reads back only as far as the

@@ -104,6 +104,19 @@ def test_records_compare_a_workout_only_with_its_own_kind():
     assert found["Cycling: Highest Average Speed"].value == "40.0 km/h"
 
 
+def test_records_know_the_kinds_of_a_zepp_os_watch():
+    # Amazfish stores a Zepp OS watch's runs and rides as Outdoor Running
+    # and Outdoor Cycling, and 1 / pace as "inf" when the pace is 0.
+    run = workout(1, back(2), 60, 10000, 5.0, kind=0x040000b1)
+    ride = workout(2, back(1), 60, 30000, 2.0, kind=0x040000b3)
+    still = workout(3, back(3), 60, 20000, kind=0x040000b3)
+    still.meta["averageSpeed"] = ("inf", "meters_second")
+    found = {r.title: r for r in insight.records({}, [run, ride, still])}
+    assert found["Outdoor Running: Fastest Average Pace"].value == "5:00 min/km"
+    assert found["Outdoor Cycling: Highest Average Speed"].workout_id == 2
+    assert found["Outdoor Cycling: Highest Average Speed"].value == "30.0 km/h"
+
+
 def test_week_compares_with_the_four_weeks_before_without_judging():
     steps = {back(n): 11000 if n < 7 else 10000 for n in range(35)}
     sleep = {back(n): 7.0 for n in range(35)}

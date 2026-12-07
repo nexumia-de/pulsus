@@ -1,6 +1,7 @@
 """Beyond single days: step-goal streaks, personal records and the last
 seven days against the four weeks before, in plain words and without
 judgement (docs/visualisation.md#summary). No GTK."""
+import math
 from dataclasses import dataclass
 from datetime import date, timedelta
 from statistics import fmean
@@ -91,9 +92,13 @@ def records(daily_steps, workouts):
 
 
 def speed(workout):
-    """Average speed in m/s: Amazfish's `averageSpeed`, else from the pace."""
-    pace = workout.number("paceAvg")
-    return workout.number("averageSpeed") or (1000 / (pace * 60) if pace else None)
+    """Average speed in m/s: Amazfish's `averageSpeed`, else from the pace.
+    Amazfish writes 1 / pace, so a pace of 0 is stored as "inf"."""
+    for value in (workout.number("averageSpeed"),
+                  1000 / (pace * 60) if (pace := workout.number("paceAvg")) else None):
+        if value and math.isfinite(value) and value > 0:
+            return value
+    return None
 
 
 def _kind_records(name, workouts):

@@ -17,10 +17,11 @@ DAYS = 120
 # Ordinary daytime raw_kind values; Pulsus only reads 115, 118 and 120.
 KIND_STILL = 80
 KIND_WALK = 90
-# Amazfish's ActivityKind values for the workouts.
-RUNNING = 0x10
+# Amazfish's ActivityKind values for the workouts, as it stores them for
+# a Zepp OS watch (ActivityKind::fromZeppOsType).
+RUNNING = 0x040000b1
 WALKING = 0x20
-CYCLING = 0x80
+CYCLING = 0x040000b3
 
 SCHEMA = """
 CREATE TABLE mi_band_activity (id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -198,7 +199,7 @@ def create(path, now=None, days=DAYS, seed=7):
     return path
 
 
-NAMES = {RUNNING: "Running", WALKING: "Walking", CYCLING: "Cycling"}
+NAMES = {RUNNING: "OutdoorRunning", WALKING: "Walking", CYCLING: "OutdoorCycling"}
 # Where the made-up person starts: a point on a plain grid, no real home.
 HOME = (52.0, 13.0)
 

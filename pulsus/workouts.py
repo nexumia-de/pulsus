@@ -3,9 +3,9 @@
 from gi.repository import Adw, GLib, Gtk
 
 from pulsus import text
-from pulsus.kinds import kind_name
+from pulsus.kinds import CYCLING, kind_name
 
-ICONS = {0x80: "pulsus-cycling-symbolic", 0x800: "pulsus-cycling-symbolic"}
+ICONS = dict.fromkeys(CYCLING, "pulsus-cycling-symbolic")
 
 # Shown first, in this order: key, title, how.
 NUMBERS = (

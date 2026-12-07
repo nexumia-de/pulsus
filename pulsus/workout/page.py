@@ -7,9 +7,10 @@ from gi.repository import Adw, Gtk
 from pulsus import text
 from pulsus.charts import Chart, Series
 from pulsus.data import track
+from pulsus.kinds import kind_name
 from pulsus.workout import zones
 from pulsus.workout.route import Route
-from pulsus.workouts import NUMBERS, kind_name
+from pulsus.workouts import NUMBERS
 
 
 def _card(title):

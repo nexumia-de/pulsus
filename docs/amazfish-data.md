@@ -45,6 +45,9 @@ sources:
   - id: af-kind
     resource: https://github.com/piggz/harbour-amazfish/blob/730b54257d72da8b24df6aa77a99490a01cec49c/lib/src/activitykind.h
     title: Amazfish lib/src/activitykind.h (workout kinds)
+  - id: af-kind-zepp
+    resource: https://github.com/piggz/harbour-amazfish/blob/730b54257d72da8b24df6aa77a99490a01cec49c/lib/src/activitykind.cpp
+    title: Amazfish lib/src/activitykind.cpp (m_zepposTypes, toString: the kind and name of a Zepp OS workout)
   - id: gb-kind
     resource: https://codeberg.org/Freeyourgadget/Gadgetbridge/src/commit/351b0389e660b9e001da2573dcf4395fba4513d5/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/huami/HuamiExtendedSampleProvider.java
     title: Gadgetbridge HuamiExtendedSampleProvider (raw kinds 115, 118, 120 of Zepp OS watches)
@@ -172,8 +175,8 @@ columns are not used.
 | `spo2` | `spo2_timestamp`, `spo2_value` | % |
 | `temperature` | `temperature_timestamp`, `temperature_value` | °C (skin) |
 | `pai` | `pai_date`, `pai_today`, `pai_total` | PAI earned that day and of the last 7 days |
-| `sports_data` | `id`, `kind`, `name`, `start_timestamp`, `end_timestamp`, `gpx` | Workouts; `kind` is Amazfish's `ActivityKind`[^af-kind], `name` like `Running-20261104-0730`, `gpx` the path of the track file ([GPS track](#gps-track)) |
-| `sports_meta` | `sport_id`, `key`, `value`, `unit` | Workout numbers: `distanceMeters`, `workoutDuration` (s), `averageHR`, `maxHR`, `caloriesBurnt`, `paceAvg` (min/km), `steps`, …[^af-summary] |
+| `sports_data` | `id`, `kind`, `name`, `start_timestamp`, `end_timestamp`, `gpx` | Workouts; `kind` is Amazfish's `ActivityKind`[^af-kind]; a Zepp OS watch's runs and rides come as `OutdoorRunning` (0x040000b1) and `OutdoorCycling` (0x040000b3), not `Running`/`Cycling`[^af-kind-zepp]; `name` like `OutdoorRunning-20261104-0730`, `gpx` the path of the track file ([GPS track](#gps-track)) |
+| `sports_meta` | `sport_id`, `key`, `value`, `unit` | Workout numbers: `distanceMeters`, `workoutDuration` (s), `averageHR`, `maxHR`, `caloriesBurnt`, `paceAvg` (min/km), `averageSpeed` (m/s, written with `paceAvg` for every kind, rides included: 1000 / (60 × `paceAvg`); `inf` when the pace is 0), `steps`, …[^af-summary] |
 
 Not read yet: `spo2sleep`, `info_log` (battery).
 

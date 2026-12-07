@@ -3,19 +3,9 @@
 from gi.repository import Adw, GLib, Gtk
 
 from pulsus import text
+from pulsus.kinds import CYCLING, kind_name
 
-# Amazfish's ActivityKind values (lib/src/activitykind.h) for the kinds
-# a Zepp OS watch records most; other kinds take the name Amazfish
-# stored ("Running-20261104-0730" -> "Running").
-KINDS = {
-    0x10: "Running", 0x20: "Walking", 0x40: "Swimming", 0x80: "Cycling",
-    0x100: "Treadmill", 0x200: "Exercise", 0x400: "Open Water Swimming",
-    0x800: "Indoor Cycling", 0x1000: "Elliptical", 0x2000: "Jump Rope",
-    0x4000: "Yoga", 0x10000: "Rowing Machine", 0x200000: "Strength Training",
-    0x400000: "Hiking", 0x800000: "Climbing", 0x04000009: "Pilates",
-    0x04000012: "Indoor Walking", 0x04000016: "Rowing",
-}
-ICONS = {0x80: "pulsus-cycling-symbolic", 0x800: "pulsus-cycling-symbolic"}
+ICONS = dict.fromkeys(CYCLING, "pulsus-cycling-symbolic")
 
 # Shown first, in this order: key, title, how.
 NUMBERS = (
@@ -37,13 +27,6 @@ NUMBERS = (
 NO_WORKOUTS = ("Amazfish downloads workouts only when asked. In Amazfish, open "
                "Sports and choose Download Next Activity, once for every "
                "workout on the watch. They show here right after.")
-
-
-def kind_name(workout):
-    if workout.kind in KINDS:
-        return KINDS[workout.kind]
-    name = workout.name.split("-")[0].strip()
-    return name or "Workout"
 
 
 def summary(workout):

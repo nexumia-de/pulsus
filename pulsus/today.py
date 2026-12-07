@@ -104,8 +104,12 @@ class TodayPage(Adw.NavigationPage):
         since = self.day - timedelta(days=stats.BASELINE_DAYS + 7)
         for metric in METRICS:
             card = self.metric_cards[metric.id]
+            # Heart rate: also without any resting value (#31), the
+            # card shows the latest reading.
             visible = store.has(metric.table) and bool(
-                getattr(store, metric.daily)(since, today))
+                getattr(store, metric.daily)(since, today)
+                or metric.id == "heart-rate"
+                and store.daily_heart_rate_range(since, today))
             card.get_parent().set_visible(visible)
             if visible:
                 getattr(self, "_fill_" + metric.id.replace("-", "_"),
@@ -153,16 +157,17 @@ class TodayPage(Adw.NavigationPage):
                 if minute.heart_rate is not None:
                     latest = minute
                     break
+        prefix = "" if latest is None else (
+            f"Latest {latest.heart_rate} bpm at "
+            f"{text.clock(datetime.fromtimestamp(latest.ts))}. ")
         if value is None:
             measured = self.day in store.daily_heart_rate_range(self.day, self.day)
-            card.show("–", "", "Too few readings while asleep for a resting heart "
-                      "rate." if measured else "No heart rate stored for this day.",
+            reason = ("Too few readings while asleep for a resting heart rate."
+                      if measured else "No heart rate stored for this day.")
+            card.show("–", "", prefix + reason,
                       spark_series(daily, self.day, "dots"), "no data")
             return
-        context = self._normal(metric, daily, value)
-        if latest is not None:
-            context = (f"Latest {latest.heart_rate} bpm at "
-                       f"{text.clock(datetime.fromtimestamp(latest.ts))}. " + context)
+        context = prefix + self._normal(metric, daily, value)
         card.show(text.number(value), "bpm resting", context.strip(),
                   spark_series(daily, self.day, "dots"))
 

@@ -229,6 +229,15 @@ not in the first minutes after midnight. These are mostly sleeping
 minutes, so the estimate runs a few beats below the watch's own resting
 value; it is labelled as an estimate.
 
+The **maximum heart rate** behind the workouts' zones is an estimate
+too, unless the user sets one in Preferences: the highest one-minute
+reading that a reading within a minute before or after confirms (at
+most 10 bpm apart), and a workout's own `maxHR` only when it is at most
+10 bpm above that (`data/maximum.py`, #34). A wrist sensor gives a
+single wrong minute now and then; before, one such minute (say 238 bpm
+amid runs at 185) set every zone for good. A real peak lasts more than
+a minute, so it still counts. Minutes hours apart confirm nothing.
+
 ## Sleep
 
 Zepp OS watches mark asleep minutes with `raw_kind` 120, not worn with

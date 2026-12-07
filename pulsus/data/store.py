@@ -4,6 +4,7 @@ import sqlite3
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
+from pulsus.data import maximum
 from pulsus.data import sleep as sleep_
 from pulsus.data import track as track_
 from pulsus.data.records import Minute, Workout
@@ -262,21 +263,8 @@ class Store:
         return cache[workout_id]
 
     def highest_heart_rate(self):
-        """The highest heart rate Amazfish has stored: of all minutes and
-        of the workouts' own maximum. None without readings."""
+        """The highest heart rate Amazfish has stored, single outliers
+        left out (data/maximum.py). None without readings."""
         if "highest" not in self._cache:
-            values = []
-            if self.has("mi_band_activity"):
-                values += [v for (v,) in self._rows(
-                    "SELECT max(heartrate) FROM mi_band_activity "
-                    "WHERE heartrate BETWEEN ? AND ?", HR_MIN, HR_MAX) if v]
-            if self.has("sports_meta"):
-                for (value,) in self._rows(
-                        "SELECT value FROM sports_meta WHERE key = 'maxHR'"):
-                    try:
-                        if HR_MIN <= float(value) <= HR_MAX:
-                            values.append(round(float(value)))
-                    except (TypeError, ValueError):
-                        pass
-            self._cache["highest"] = max(values) if values else None
+            self._cache["highest"] = maximum.highest(self.db, self.tables)
         return self._cache["highest"]

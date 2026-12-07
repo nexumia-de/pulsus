@@ -141,3 +141,57 @@ def test_store_without_heart_rate_has_no_highest(tmp_path):
     store = data.Store(tmp_path / "e.kexi")
     assert store.highest_heart_rate() is None
     store.close()
+
+
+def heart_db(path, minutes, max_hrs=()):
+    """Amazfish's tables with (seconds from the start, heartrate) minutes
+    and workouts with the given own maxHR."""
+    start = int(datetime(2026, 11, 1, tzinfo=timezone.utc).timestamp())
+    db = sqlite3.connect(path)
+    db.executescript(demo.SCHEMA)
+    db.executemany(
+        "INSERT INTO mi_band_activity (timestamp, steps, heartrate, raw_kind) "
+        "VALUES (?, 0, ?, 1)", [(start + s, hr) for s, hr in minutes])
+    db.executemany(
+        "INSERT INTO sports_meta (sport_id, key, value, unit) VALUES (?, 'maxHR', ?, 'bpm')",
+        list(enumerate(max_hrs, 1)))
+    db.commit()
+    db.close()
+    return data.Store(path)
+
+
+def test_one_outlier_minute_does_not_set_the_highest_heart_rate(tmp_path):
+    # The example of #34: a month of readings up to 159 bpm and one
+    # minute of 238 between two calm ones.
+    minutes = [(60 * n, 60 + n % 100) for n in range(30 * 1440)] + [(330, 238)]
+    store = heart_db(tmp_path / "a.kexi", minutes)
+    assert store.highest_heart_rate() == 159
+    store.close()
+
+
+def test_a_sustained_peak_sets_the_highest_heart_rate(tmp_path):
+    run = [150, 165, 178, 184, 188, 181, 170]
+    minutes = [(60 * n, hr) for n, hr in enumerate(run)]
+    # Readings hours apart confirm nothing, however close their values.
+    minutes += [(36000, 214), (36000 + 4 * 3600, 210)]
+    store = heart_db(tmp_path / "a.kexi", minutes)
+    assert store.highest_heart_rate() == 188
+    store.close()
+
+
+def test_a_workout_maximum_counts_only_near_the_confirmed_minutes(tmp_path):
+    minutes = [(60 * n, hr) for n, hr in enumerate([170, 180, 186])]
+    store = heart_db(tmp_path / "a.kexi", minutes, ["195", "231", "x"])
+    assert store.highest_heart_rate() == 195
+    store.close()
+    store = heart_db(tmp_path / "b.kexi", minutes, ["197", "231"])
+    assert store.highest_heart_rate() == 186
+    store.close()
+    # Without confirmed minute readings the workouts' own maximum stays.
+    for name, alone in (("c", []), ("d", [(0, 120), (600, 240)])):
+        store = heart_db(tmp_path / f"{name}.kexi", alone, ["231"])
+        assert store.highest_heart_rate() == 231
+        store.close()
+    store = heart_db(tmp_path / "e.kexi", [(0, 120), (600, 240)])
+    assert store.highest_heart_rate() is None
+    store.close()

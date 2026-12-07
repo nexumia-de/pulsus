@@ -10,3 +10,7 @@ KIND_NOT_WORN = 115
 KIND_CHARGING = 118
 # Resting heart rate (estimate): average of the day's lowest readings.
 RESTING_READINGS = 30
+# Maximum heart rate (estimate): a minute counts only when the minute
+# before or after is within this many beats; a workout's own maxHR only
+# when it is at most this far above the confirmed minutes.
+CONFIRM_BPM = 10

@@ -90,7 +90,9 @@ current versions), on 2026-11-04 at the owner's request:
   rows); minutes in five heart-rate zones as rows with a bar, limits in
   percent and bpm, the maximum heart rate named with its source; the
   time of each kilometre from the track, pauses included; the watch's
-  numbers.
+  numbers. A ride (cycling, Indoor and Outdoor Cycling) shows its
+  average speed in km/h where kinds on foot show the average pace in
+  min/km, also for the last part of a kilometre.
 
 # Not yet
 

@@ -178,6 +178,32 @@ def test_workout_with_a_track_shows_route_zones_and_kilometres(app, tmp_path):
     window.destroy()
 
 
+def test_a_ride_shows_its_speed_in_km_h(app, tmp_path):
+    """Numbers and the last part of a kilometre of a ride (#46)."""
+    from pulsus import demo
+    from pulsus.kinds import CYCLING
+    window = new_window(app, demo.create(tmp_path / "amazfish.kexi", days=45))
+    ride = next(w for w in window.source.store.workouts() if w.kind in CYCLING)
+    assert ride.number("paceAvg")          # Amazfish stores a pace for rides too
+    window.show_workout(ride.id)
+    iterate()
+    rows = {}
+    widget = visible(window)
+    stack = [widget]
+    while stack:
+        widget = stack.pop()
+        if isinstance(widget, Adw.ActionRow):
+            rows[widget.get_title()] = widget.get_subtitle()
+        child = widget.get_first_child()
+        while child is not None:
+            stack.append(child)
+            child = child.get_next_sibling()
+    assert "Average speed" in rows and "Average pace" not in rows
+    last = [t for t in rows if t.startswith("Last ")]
+    assert last and all(rows[t] == "" or rows[t].endswith(" km/h") for t in last)
+    window.destroy()
+
+
 def test_new_snapshot_refreshes_the_pages(app, tmp_path):
     from pulsus import demo
     db = demo.create(tmp_path / "amazfish.kexi", days=20)

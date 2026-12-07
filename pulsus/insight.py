@@ -121,7 +121,7 @@ def _kind_records(name, workouts):
         w = max(ridden, key=speed)
         found.append(Record(
             f"{name}: Highest Average Speed",
-            f"{speed(w) * 3.6:.1f} km/h", w.start.date(), w.id))
+            text.speed(speed(w)), w.start.date(), w.id))
     return found
 
 

@@ -7,10 +7,10 @@ from gi.repository import Adw, Gtk
 from pulsus import text
 from pulsus.charts import Chart, Series
 from pulsus.data import track
-from pulsus.kinds import kind_name
+from pulsus.kinds import CYCLING, kind_name
 from pulsus.workout import zones
 from pulsus.workout.route import Route
-from pulsus.workouts import NUMBERS
+from pulsus.workouts import numbers
 
 
 def _card(title):
@@ -27,8 +27,10 @@ def _row(title, value, subtitle=""):
     return row
 
 
-def pace(seconds, metres):
-    """'5:32 min/km'."""
+def pace(seconds, metres, ride=False):
+    """'5:32 min/km', or '24.3 km/h' for a ride."""
+    if ride:
+        return text.speed(metres / seconds)
     return text.pace(seconds / metres * 1000 / 60)
 
 
@@ -86,19 +88,16 @@ class WorkoutPage(Adw.NavigationPage):
         self.zones = self._zones(window, store, [v for _, v in readings])
         if self.zones is not None:
             box.append(self.zones)
-        self.splits = self._splits(points)
+        self.splits = self._splits(points, workout.kind in CYCLING)
         if self.splits is not None:
             box.append(self.splits)
 
-        numbers = Adw.PreferencesGroup(title="Numbers")
-        shown = set()
-        for key, title_, how in NUMBERS:
-            value = workout.number(key)
-            if value:
-                numbers.add(_row(title_, how(value)))
-                shown.add(key)
+        shown = numbers(workout)
         if shown:
-            box.append(numbers)
+            group = Adw.PreferencesGroup(title="Numbers")
+            for title_, value in shown:
+                group.add(_row(title_, value))
+            box.append(group)
         clamp = Adw.Clamp(maximum_size=760, child=box)
         toolbar.set_content(Gtk.ScrolledWindow(
             child=clamp, hscrollbar_policy=Gtk.PolicyType.NEVER))
@@ -132,7 +131,7 @@ class WorkoutPage(Adw.NavigationPage):
                            f"under {found[0].low} bpm"))
         return group
 
-    def _splits(self, points):
+    def _splits(self, points, ride):
         """How long each kilometre of the track took."""
         parts = track.splits(points)
         if len(parts) < 2:
@@ -145,7 +144,7 @@ class WorkoutPage(Adw.NavigationPage):
             if metres >= 1000:
                 group.add(_row(f"Kilometre {n}", took))
             else:
-                group.add(_row(f"Last {metres:.0f} m", took, pace(seconds, metres))
+                group.add(_row(f"Last {metres:.0f} m", took, pace(seconds, metres, ride))
                           if metres >= 50 else
                           _row(f"Last {metres:.0f} m", took))
         return group

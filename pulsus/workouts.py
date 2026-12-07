@@ -2,12 +2,13 @@
 (docs/visualisation.md#pages). One workout's page is pulsus/workout/."""
 from gi.repository import Adw, GLib, Gtk
 
-from pulsus import text
+from pulsus import insight, text
 from pulsus.kinds import CYCLING, kind_name
 
 ICONS = dict.fromkeys(CYCLING, "pulsus-cycling-symbolic")
 
-# Shown first, in this order: key, title, how.
+# Shown first, in this order: key, title, how. A ride shows its speed
+# in place of the pace (numbers()).
 NUMBERS = (
     ("distanceMeters", "Distance", lambda v: f"{v / 1000:.2f} km"),
     ("paceAvg", "Average pace", text.pace),
@@ -20,6 +21,20 @@ NUMBERS = (
     ("aerobicTrainingEffect", "Aerobic training effect", lambda v: f"{v:.1f}"),
     ("maximumOxygenUptake", "VO₂ max (watch)", lambda v: f"{v:.0f} ml/kg/min"),
 )
+
+
+
+def numbers(workout):
+    """The watch's numbers as (title, text). Amazfish stores a pace for
+    rides as well, but a ride is measured by its speed (km/h)."""
+    found = []
+    for key, title, how in NUMBERS:
+        value = workout.number(key)
+        if key == "paceAvg" and workout.kind in CYCLING:
+            value, title, how = insight.speed(workout), "Average speed", text.speed
+        if value:
+            found.append((title, how(value)))
+    return found
 
 
 # Amazfish fetches workouts only from its Sports page, one per tap

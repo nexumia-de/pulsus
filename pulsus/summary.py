@@ -5,7 +5,6 @@ from datetime import date, timedelta
 from gi.repository import Adw, GLib, Gtk
 
 from pulsus import insight, text
-from pulsus.workouts import kind_name
 
 
 def gather(store, step_goal, today=None):
@@ -19,7 +18,7 @@ def gather(store, step_goal, today=None):
     workouts = store.workouts()
     return (insight.week(steps, sleep, resting, workouts, today - timedelta(days=1)),
             insight.streaks(steps, step_goal, today),
-            insight.records(steps, workouts, kind_name))
+            insight.records(steps, workouts))
 
 
 def days(count):

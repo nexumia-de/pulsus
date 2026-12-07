@@ -60,16 +60,48 @@ def test_records_are_the_users_own_bests():
                 workout(3, back(2), 50, 9000, 5.5),
                 # Too short for a pace record.
                 workout(4, back(1), 3, 600, 4.0)]
-    found = {r.title: r for r in insight.records(steps, workouts, lambda w: "Running")}
+    found = {r.title: r for r in insight.records(steps, workouts)}
     assert found["Most Steps in a Day"].value == "15,321 steps"
     assert found["Most Steps in a Day"].when == back(3)
     assert found["Longest Workout"].workout_id == 2
     assert found["Longest Workout"].value == "1 h 15 min"
     assert found["Longest Workout"].kind == "Running"
-    assert found["Longest Distance"].value == "9.00 km"
-    assert found["Fastest Average Pace"].workout_id == 3
-    assert found["Fastest Average Pace"].value == "5:30 min/km"
+    assert found["Running: Longest Distance"].value == "9.00 km"
+    assert found["Running: Longest Distance"].kind == ""
+    assert found["Running: Fastest Average Pace"].workout_id == 3
+    assert found["Running: Fastest Average Pace"].value == "5:30 min/km"
     assert insight.records({}, []) == []
+
+
+def test_records_compare_a_workout_only_with_its_own_kind():
+    # #35: a ride is always longer and faster than a run.
+    def ride(wid, day, metres, metres_second=None, pace=None):
+        w = workout(wid, day, 60, metres, pace, kind=0x80)
+        if metres_second:
+            w.meta["averageSpeed"] = (str(metres_second), "meters_second")
+        return w
+    run = workout(1, back(4), 60, 10000, 4.5)
+    walk = workout(2, back(3), 50, 4000, 12.5, kind=0x20)
+    swim = workout(3, back(2), 40, 1500, 2.5, kind=0x40)
+    rides = [ride(4, back(6), 30000, 8.0), ride(5, back(1), 20000, 9.0),
+             ride(6, back(5), 25000, pace=1.5),     # no averageSpeed: from pace
+             ride(7, back(7), 900, 12.0)]           # too short for a record
+    found = insight.records({}, [run, walk, swim, *rides])
+    titles = [r.title for r in found]
+    assert titles == [
+        "Longest Workout",
+        "Cycling: Longest Distance", "Cycling: Highest Average Speed",
+        "Running: Longest Distance", "Running: Fastest Average Pace",
+        "Swimming: Longest Distance",
+        "Walking: Longest Distance", "Walking: Fastest Average Pace"]
+    found = {r.title: r for r in found}
+    assert found["Running: Longest Distance"].value == "10.00 km"
+    assert found["Running: Fastest Average Pace"].value == "4:30 min/km"
+    assert found["Running: Fastest Average Pace"].workout_id == 1
+    assert found["Walking: Fastest Average Pace"].workout_id == 2
+    assert found["Cycling: Longest Distance"].workout_id == 4
+    assert found["Cycling: Highest Average Speed"].workout_id == 6
+    assert found["Cycling: Highest Average Speed"].value == "40.0 km/h"
 
 
 def test_week_compares_with_the_four_weeks_before_without_judging():

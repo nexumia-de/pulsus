@@ -6,10 +6,11 @@ from datetime import date, timedelta
 from statistics import fmean
 
 from pulsus import stats, text
+from pulsus.kinds import CYCLING, ON_FOOT, kind_name
 
 RECENT_DAYS = 7
 EARLIER_DAYS = 28
-# A pace record needs a workout of at least this many metres.
+# A pace or speed record needs a workout of at least this many metres.
 PACE_MIN_METRES = 1000
 
 
@@ -62,11 +63,13 @@ class Record:
     value: str
     when: date
     workout_id: int | None = None
-    kind: str = ""               # of the workout, e.g. "Running"
+    kind: str = ""               # of the workout, when the title does not name it
 
 
-def records(daily_steps, workouts, kind_name=lambda w: "Workout"):
-    """The user's own bests in what Amazfish has stored."""
+def records(daily_steps, workouts):
+    """The user's own bests in what Amazfish has stored. Distance, pace
+    and speed are compared only within one kind of workout: a ride is
+    always longer and faster than a run (#35)."""
     found = []
     if daily_steps:
         day = max(daily_steps, key=daily_steps.get)
@@ -78,22 +81,43 @@ def records(daily_steps, workouts, kind_name=lambda w: "Workout"):
         found.append(Record("Longest Workout",
                             text.duration(longest.duration),
                             longest.start.date(), longest.id, kind_name(longest)))
-        far = [w for w in workouts if w.number("distanceMeters")]
-        if far:
-            w = max(far, key=lambda w: w.number("distanceMeters"))
-            found.append(Record(
-                "Longest Distance",
-                f"{w.number('distanceMeters') / 1000:.2f} km",
-                w.start.date(), w.id, kind_name(w)))
-        paced = [w for w in far if w.number("paceAvg")
-                 and w.number("distanceMeters") >= PACE_MIN_METRES]
-        if paced:
-            w = min(paced, key=lambda w: w.number("paceAvg"))
-            pace = w.number("paceAvg")
-            found.append(Record(
-                "Fastest Average Pace",
-                f"{int(pace)}:{round(pace % 1 * 60):02d} min/km",
-                w.start.date(), w.id, kind_name(w)))
+        by_kind = {}
+        for w in workouts:
+            by_kind.setdefault(kind_name(w), []).append(w)
+        # The kind done most often first.
+        for name, group in sorted(by_kind.items(), key=lambda i: (-len(i[1]), i[0])):
+            found += _kind_records(name, group)
+    return found
+
+
+def speed(workout):
+    """Average speed in m/s: Amazfish's `averageSpeed`, else from the pace."""
+    pace = workout.number("paceAvg")
+    return workout.number("averageSpeed") or (1000 / (pace * 60) if pace else None)
+
+
+def _kind_records(name, workouts):
+    found = []
+    far = [w for w in workouts if w.number("distanceMeters")]
+    if far:
+        w = max(far, key=lambda w: w.number("distanceMeters"))
+        found.append(Record(
+            f"{name}: Longest Distance",
+            f"{w.number('distanceMeters') / 1000:.2f} km", w.start.date(), w.id))
+    far = [w for w in far if w.number("distanceMeters") >= PACE_MIN_METRES]
+    paced = [w for w in far if w.kind in ON_FOOT and w.number("paceAvg")]
+    if paced:
+        w = min(paced, key=lambda w: w.number("paceAvg"))
+        pace = w.number("paceAvg")
+        found.append(Record(
+            f"{name}: Fastest Average Pace",
+            f"{int(pace)}:{round(pace % 1 * 60):02d} min/km", w.start.date(), w.id))
+    ridden = [w for w in far if w.kind in CYCLING and speed(w)]
+    if ridden:
+        w = max(ridden, key=speed)
+        found.append(Record(
+            f"{name}: Highest Average Speed",
+            f"{speed(w) * 3.6:.1f} km/h", w.start.date(), w.id))
     return found
 
 

@@ -254,6 +254,7 @@ def _workout(db, folder, rng, kind, start, end):
         ("maxHR", str(peak + rng.randint(4, 10)), "bpm"),
         ("minHeartRate", str(peak - 40), "bpm"),
         ("caloriesBurnt", str(int(seconds / 60 * (11 if kind == RUNNING else 6))), "calories"),
+        ("averageSpeed", f"{speed:.3f}", "meters_second"),
     ]
     if kind != CYCLING:
         meta += [("paceAvg", f"{1000 / speed / 60:.2f}", "min_km"),

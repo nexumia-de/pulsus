@@ -9,8 +9,8 @@ from gi.repository import Adw, Gtk
 from pulsus import NAME, insight, stats, text
 from pulsus.card import Card
 from pulsus.charts import Series
+from pulsus.kinds import kind_name
 from pulsus.metrics import METRICS
-from pulsus.workouts import kind_name
 
 # A banner when Amazfish has not stored anything for this long.
 STALE = timedelta(hours=24)

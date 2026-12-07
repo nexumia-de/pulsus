@@ -71,9 +71,14 @@ current versions), on 2026-11-04 at the owner's request:
   before 14 earlier days). *Step Goal Streak*: days in a row at the
   step goal; today counts once it reached the goal and does not break
   the streak before; a day without data breaks it; the longest streak
-  with its last day. *Records*: most steps in a day, longest workout,
-  longest distance, fastest average pace (workouts of 1 km and more),
-  each with its date; a workout record opens the workout. The Today
+  with its last day. *Records*: most steps in a day, longest workout
+  (of any kind), then for each kind of workout, the kind done most often
+  first, its own longest distance and, from workouts of 1 km and more,
+  the fastest average pace for kinds on foot (running, walking,
+  treadmill, hiking, indoor walking) or the highest average speed in
+  km/h for cycling; the kind is in the title ("Running: Longest
+  Distance"), because a ride is always longer and faster than a run
+  (#35). Each record has its date; a workout record opens the workout. The Today
   card shows the current streak and reads back only as far as the
   streak reaches.
 - **Workouts**: by month.

@@ -173,7 +173,7 @@ columns are not used.
 | `temperature` | `temperature_timestamp`, `temperature_value` | °C (skin) |
 | `pai` | `pai_date`, `pai_today`, `pai_total` | PAI earned that day and of the last 7 days |
 | `sports_data` | `id`, `kind`, `name`, `start_timestamp`, `end_timestamp`, `gpx` | Workouts; `kind` is Amazfish's `ActivityKind`[^af-kind], `name` like `Running-20261104-0730`, `gpx` the path of the track file ([GPS track](#gps-track)) |
-| `sports_meta` | `sport_id`, `key`, `value`, `unit` | Workout numbers: `distanceMeters`, `workoutDuration` (s), `averageHR`, `maxHR`, `caloriesBurnt`, `paceAvg` (min/km), `steps`, …[^af-summary] |
+| `sports_meta` | `sport_id`, `key`, `value`, `unit` | Workout numbers: `distanceMeters`, `workoutDuration` (s), `averageHR`, `maxHR`, `caloriesBurnt`, `paceAvg` (min/km), `averageSpeed` (m/s, written with `paceAvg` and equal to 1/pace for every kind, rides included), `steps`, …[^af-summary] |
 
 Not read yet: `spo2sleep`, `info_log` (battery).
 

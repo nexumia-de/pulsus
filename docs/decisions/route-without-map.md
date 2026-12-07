@@ -39,7 +39,9 @@ convention the watch and most sport apps use. The maximum is:
 
 1. what the user sets in Preferences (100–230 bpm), or
 2. by default the highest heart rate Amazfish has stored (minutes and
-   the workouts' own `maxHR`), named as an estimate on the page.
+   the workouts' own `maxHR`), named as an estimate on the page. Since
+   #34 single outlier minutes are left out
+   ([Amazfish's data](../amazfish-data.md#heart-rate)).
 
 A formula from the age (220 − age) was not used: Pulsus does not know
 the age and would have to ask for it and store it, and the formula is

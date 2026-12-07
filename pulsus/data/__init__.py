@@ -4,6 +4,7 @@
 - values.py: what Amazfish's stored values mean
 - records.py: a minute, a night's sleep, a workout
 - sleep.py: the night's main sleep from the asleep minutes
+- maximum.py: the estimated maximum heart rate, without single outliers
 - store.py: questions about one snapshot
 - report.py: what the database holds, as text for troubleshooting
 - source.py: the newest snapshot, following every sync of Amazfish

@@ -37,8 +37,8 @@ class PreferencesDialog(Adw.PreferencesDialog):
                         "heart rate.")
         self.estimate_row = Adw.SwitchRow(
             title="Estimate From Your Data",
-            subtitle=f"The highest reading Amazfish has stored: {highest} bpm"
-                     if highest else "The highest reading Amazfish has stored",
+            subtitle="The highest reading Amazfish has stored, single outliers "
+                     "ignored" + (f": {highest} bpm" if highest else ""),
             active=not own)
         self.max_row = Adw.SpinRow(
             title="Maximum Heart Rate", subtitle="Beats per minute",

@@ -47,5 +47,10 @@ def test_text():
     assert text.duration(timedelta(minutes=45)) == "45 min"
     assert text.duration_hours(1.5) == "1 h 30 min"
     assert text.number(12345) == "12,345"
+    assert text.pace(5.5) == "5:30 min/km"
+    # Amazfish's paceAvg for a 5:59.75 pace: the seconds round up to a
+    # whole minute (#36).
+    assert text.pace(0.35975 * 1000 / 60) == "6:00 min/km"
+    assert text.pace(5.99583) == "6:00 min/km"
     assert text.day(DAY, DAY) == "Today"
     assert text.day(DAY - timedelta(days=1), DAY) == "Yesterday"

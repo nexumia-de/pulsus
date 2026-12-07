@@ -117,6 +117,11 @@ def test_records_know_the_kinds_of_a_zepp_os_watch():
     assert found["Outdoor Cycling: Highest Average Speed"].value == "30.0 km/h"
 
 
+def test_pace_record_rounds_up_to_a_whole_minute():
+    found = {r.title: r for r in insight.records({}, [workout(1, back(1), 60, 10000, 5.99583)])}
+    assert found["Running: Fastest Average Pace"].value == "6:00 min/km"
+
+
 def test_week_compares_with_the_four_weeks_before_without_judging():
     steps = {back(n): 11000 if n < 7 else 10000 for n in range(35)}
     sleep = {back(n): 7.0 for n in range(35)}

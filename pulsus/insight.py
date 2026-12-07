@@ -113,10 +113,9 @@ def _kind_records(name, workouts):
     paced = [w for w in far if w.kind in ON_FOOT and w.number("paceAvg")]
     if paced:
         w = min(paced, key=lambda w: w.number("paceAvg"))
-        pace = w.number("paceAvg")
         found.append(Record(
             f"{name}: Fastest Average Pace",
-            f"{int(pace)}:{round(pace % 1 * 60):02d} min/km", w.start.date(), w.id))
+            text.pace(w.number("paceAvg")), w.start.date(), w.id))
     ridden = [w for w in far if w.kind in CYCLING and speed(w)]
     if ridden:
         w = max(ridden, key=speed)

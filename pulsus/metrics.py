@@ -55,8 +55,9 @@ METRICS = (
            "mi_band_activity", "daily_resting_heart_rate", "dots",
            "resting heart rate",
            "Estimated from the watch's readings: the average of the day's "
-           "30 lowest one-minute values. The watch's own resting heart rate "
-           "is not stored by Amazfish.", baseline=True),
+           "30 lowest one-minute values, on days with at least 30 readings "
+           "while asleep; other days stay empty. The watch's own resting heart "
+           "rate is not stored by Amazfish.", baseline=True),
     Metric("sleep", "Sleep", "pulsus-sleep-symbolic", "h",
            "mi_band_activity", "daily_sleep", "bars", "sleep",
            "Time asleep in the night's main sleep, from the minutes the watch "

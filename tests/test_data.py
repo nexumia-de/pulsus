@@ -194,10 +194,27 @@ def test_steps_heart_rate_and_gaps(tmp_path):
     assert readings[:3] == [60, None, 62]
     lo, avg, hi = s.daily_heart_rate_range(day, day)[day]
     assert (lo, hi) == (60, 98)
-    # Lowest 30 readings of the 20 valid ones: all of them.
-    assert s.daily_resting_heart_rate(day, day)[day] == pytest.approx(79)
-    assert day + timedelta(days=1) not in s.daily_resting_heart_rate(
-        day, day + timedelta(days=1))
+    # 20 awake readings and no asleep ones: no resting heart rate.
+    assert s.daily_resting_heart_rate(day, day + timedelta(days=1)) == {}
+
+
+def test_resting_heart_rate_needs_asleep_readings(tmp_path):
+    day = date(2026, 12, 3)
+    # Worn only for a 25-minute run at 140–159 bpm (#31).
+    run = datetime.combine(day, time(18, 0))
+    minutes = [(run + timedelta(minutes=n), 150, 140 + n % 20, 1) for n in range(25)]
+    # The next day: 29 asleep minutes are not enough, ...
+    night = datetime.combine(day + timedelta(days=1), time(0, 0))
+    minutes += [(night + timedelta(minutes=n), 0, 50, KIND_SLEEP) for n in range(29)]
+    minutes += [(night + timedelta(hours=8, minutes=n), 0, 90, 80) for n in range(300)]
+    # ... the day after, 30 asleep minutes and a run are.
+    night += timedelta(days=1)
+    minutes += [(night + timedelta(minutes=n), 0, 48 + n % 5, KIND_SLEEP)
+                for n in range(30)]
+    minutes += [(night + timedelta(hours=8, minutes=n), 150, 150, 1) for n in range(60)]
+    s = store.Store(make_db(tmp_path / "r.kexi", minutes))
+    resting = s.daily_resting_heart_rate(day, day + timedelta(days=2))
+    assert resting == {day + timedelta(days=2): pytest.approx(50)}
 
 
 def test_sleep_from_the_watch_minutes(tmp_path):
@@ -252,10 +269,13 @@ def test_demo_has_every_kind_of_data(demo_db):
 
 def test_demo_person_has_every_value_from_midnight(tmp_path):
     """The Today page of the demo person (screenshots, test_ui.py) shows
-    every metric at any time of day, also in the first minute."""
+    every metric at any time of day, also in the first minute; the
+    resting heart rate once 30 asleep minutes are measured, by 01:00."""
     midnight = datetime.combine(date.today(), time())
-    db = store.Store(demo.create(tmp_path / "amazfish.kexi", now=midnight, days=3))
     day = midnight.date()
-    for metric in METRICS:
-        assert day in getattr(db, metric.daily)(day, day), metric.id
-    db.close()
+    for now in (midnight, midnight + timedelta(hours=1)):
+        db = store.Store(demo.create(tmp_path / "amazfish.kexi", now=now, days=3))
+        for metric in METRICS:
+            if metric.id != "heart-rate" or now > midnight:
+                assert day in getattr(db, metric.daily)(day, day), (metric.id, now)
+        db.close()

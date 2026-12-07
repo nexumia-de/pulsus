@@ -221,5 +221,11 @@ Amazfish's own sleep chart counts minutes whose low four bits are 9
 shows no sleep for the Balance**. Pulsus reads 120 as asleep and builds
 the night's main sleep (`data/sleep.py`): the night runs from
 noon to noon and belongs to the morning's date; asleep minutes closer
-than 60 min form one sleep; the sleep with the most asleep time is the
-night's, if it has at least 20 min. Pulsus shows asleep and awake only.
+than 60 min form one sleep. Each sleep of at least 20 min that starts
+at 18:00 or later grows into a night: every other such sleep within 3 h
+of it joins, again and again, so a wake-up of an hour or more at 3 a.m.
+stays awake time in the night instead of cutting it in two (#30). A
+sleep that starts before 18:00 joins nothing and is a night only on its
+own, so afternoon naps stay out. Asleep minutes between a night's first
+and last minute count as asleep; the night with the most asleep time is
+the night's sleep, also when one nap is longer than each half of it. Pulsus shows asleep and awake only.

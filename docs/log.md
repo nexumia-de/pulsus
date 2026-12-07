@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-07
+* **Fix**: [Amazfish's data](amazfish-data.md#sleep): a wake-up of more than 60 min no longer drops the rest of the night (#30). `data/sleep.py` joins every other sleep of at least 20 min that starts from 18:00 on and lies within 3 h of the night; afternoon naps stay out. The Sleep explanation says so; `tests/test_sleep.py` covers the night of the issue, a night in three parts and naps. Review: every sleep of at least 20 min grows into a night and the night with the most asleep time wins, so a night in two parts is no longer lost to one longer nap.
 * **Fix**: [Reading safely](amazfish-data.md#reading-safely) (#29): the snapshot held an SQLite SHARED lock for the whole copy, so a commit of Amazfish (KDb, no busy timeout) failed with "database is locked" and Amazfish lost those minutes. `data.snapshot` now copies the file's bytes without any lock, keeps the copy only if no transaction ran during it (journal, change counter, size, time) and it passes `PRAGMA quick_check`, and otherwise raises `data.Busy`; `data/source.py` keeps the old snapshot and tries again after 3 s (five times). WAL databases keep the backup API. A writer like KDb committing 20 times during snapshots of a year of demo data: 20 of 20 failed before, none now. The KDb facts (no busy timeout, default journal) are sourced from KDb's `SqliteConnection.cpp` at `fb63b2b5`.
 
 ## 2026-12-06

@@ -195,6 +195,28 @@ def test_new_snapshot_refreshes_the_pages(app, tmp_path):
     window.destroy()
 
 
+def test_first_snapshot_waits_while_amazfish_writes(app, tmp_path):
+    """Started during one of Amazfish's commits: no copy of the half
+    written file; the retry shows Today (#29)."""
+    import sqlite3
+    from pulsus import demo
+    db = demo.create(tmp_path / "amazfish.kexi", days=3)
+    writer = sqlite3.connect(db)
+    writer.execute("BEGIN")
+    writer.execute("INSERT INTO mi_band_activity (timestamp, steps) VALUES (1, 5)")
+    window = new_window(app, db)
+    assert visible(window).get_tag() == "missing"
+    assert "Amazfish is saving data" in window.source.error
+    assert window.source._timeout
+    writer.commit()
+    writer.close()
+    GLib.source_remove(window.source._timeout)
+    window.source._on_settled()
+    iterate()
+    assert visible(window).get_tag() == "today"
+    window.destroy()
+
+
 def test_no_workouts_says_how_amazfish_downloads_them(app, tmp_path):
     from pulsus import demo, workouts
     db = demo.create(tmp_path / "amazfish.kexi", days=3)

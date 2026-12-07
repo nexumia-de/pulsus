@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-07
+* **Fix**: [Reading safely](amazfish-data.md#reading-safely) (#29): the snapshot held an SQLite SHARED lock for the whole copy, so a commit of Amazfish (KDb, no busy timeout) failed with "database is locked" and Amazfish lost those minutes. `data.snapshot` now copies the file's bytes without any lock, keeps the copy only if no transaction ran during it (journal, change counter, size, time) and it passes `PRAGMA quick_check`, and otherwise raises `data.Busy`; `data/source.py` keeps the old snapshot and tries again after 3 s (five times). WAL databases keep the backup API. A writer like KDb committing 20 times during snapshots of a year of demo data: 20 of 20 failed before, none now.
+
 ## 2026-12-06
 * **Update**: the reusable workflows of phosh-toolkit are pinned to v0.10.0 (`3cf8d3f`, before v0.8.1). Its Flatpak workflow takes each screenshot once (phone, light) on a pull request instead of at every size and colour scheme, and a newer push cancels the builds of the older one; release pull requests, pushes to the default branch and tags are unchanged. The `phosh-toolkit` module in the manifest stays at its tag.
 

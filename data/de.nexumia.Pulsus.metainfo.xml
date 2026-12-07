@@ -51,54 +51,70 @@
   <screenshots>
     <screenshot type="default">
       <caption>Today at a glance</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/today-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/today-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Today at a glance</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/today-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/today-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Steps of the last 30 days against your goal</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/steps-month-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/steps-month-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Steps of the last 30 days against your goal</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/steps-month-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/steps-month-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Resting heart rate in your own normal range</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/heart-rate-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/heart-rate-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Resting heart rate in your own normal range</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/heart-rate-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/heart-rate-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Last night's sleep</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/sleep-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/sleep-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Last night's sleep</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/sleep-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/sleep-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A workout with its route and heart rate</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/workout-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/workout-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A workout with its route and heart rate</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/workout-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/workout-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>The last 7 days, your step goal streak and your records</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/summary-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/summary-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>The last 7 days, your step goal streak and your records</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.0/summary-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/summary-desktop-light.png</image>
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.3.1" date="2026-12-07">
+      <description>
+        <ul>
+          <li>Report a Problem… can save a GitHub token without sending a report: the save icon in the token row keeps it once GitHub accepts it.</li>
+          <li>One wrong heart-rate reading from the watch no longer sets the estimated maximum heart rate behind a workout's zones.</li>
+          <li>A pace whose seconds round up to a whole minute shows as "6:00 min/km" instead of "5:60 min/km".</li>
+          <li>Summary ▸ Records shows the longest distance and best pace or speed for each kind of workout, so rides no longer hide your running records.</li>
+          <li>A day worn only briefly or without sleep no longer shows a workout's pulse as resting heart rate; it shows no resting heart rate instead.</li>
+          <li>A ride's workout page shows its average speed in km/h instead of a pace in min/km.</li>
+          <li>A night with a long wake-up no longer counts only the sleep before or after it; the wake-up shows as awake time.</li>
+          <li>Watch Health now tells you when it can't read Amazfish's newest data, and why, with a Try Again button, instead of asking you to sync the watch.</li>
+          <li>Watch Health no longer makes Amazfish's saving fail while it reads the data, which could lose minutes of a sync.</li>
+          <li>After midnight, Today moves on to the new day instead of showing "Yesterday"; a day you picked stays.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.3.0" date="2026-11-30">
       <description>
         <ul>

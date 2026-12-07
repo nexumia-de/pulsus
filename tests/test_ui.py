@@ -235,6 +235,18 @@ def test_today_moves_on_after_midnight(app, tmp_path, monkeypatch):
     window.destroy()
 
 
+def test_today_moves_on_while_the_window_stays_in_front(app, tmp_path, monkeypatch):
+    """#32: no sync and no focus change; the minute clock moves Today on."""
+    from datetime import timedelta
+    from pulsus import demo
+    window = new_window(app, demo.create(tmp_path / "amazfish.kexi", days=20))
+    real = _pass_midnight(monkeypatch)
+    window._on_clock()
+    assert window.today.day == real + timedelta(days=1)
+    assert window.today.title.get_title() == "Today"
+    window.destroy()
+
+
 def test_a_picked_day_stays_after_midnight(app, tmp_path, monkeypatch):
     from datetime import date, timedelta
     from pulsus import demo

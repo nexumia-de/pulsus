@@ -8,8 +8,9 @@
 - report.py: what the database holds, as text for troubleshooting
 - source.py: the newest snapshot, following every sync of Amazfish
 """
-from pulsus.data.location import LOCATIONS, find_database, searched_paths, snapshot
+from pulsus.data.location import (LOCATIONS, Busy, find_database, searched_paths,
+                                  snapshot)
 from pulsus.data.store import Store, day_start, days
 
-__all__ = ["LOCATIONS", "Store", "day_start", "days", "find_database",
+__all__ = ["LOCATIONS", "Busy", "Store", "day_start", "days", "find_database",
            "searched_paths", "snapshot"]

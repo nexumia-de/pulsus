@@ -91,7 +91,11 @@ class Window(Adw.ApplicationWindow):
             self.source.refresh()
 
     def _on_changed(self, *_):
-        """A new snapshot: refresh every page on the stack."""
+        """A new snapshot: refresh every page on the stack, or show Today
+        if the first snapshot had to wait for Amazfish."""
+        if self.today is None:
+            self._show_root()
+            return
         for page in self._pages():
             if hasattr(page, "refresh"):
                 page.refresh()

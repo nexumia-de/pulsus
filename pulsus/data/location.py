@@ -1,6 +1,7 @@
 """Where Amazfish keeps its database, and the read-only snapshot Pulsus
 takes of it (docs/amazfish-data.md#reading-safely). No GTK."""
 import os
+import shutil
 import sqlite3
 from pathlib import Path
 
@@ -35,15 +36,71 @@ def searched_paths(home=None):
     return [home / relative for relative in LOCATIONS]
 
 
+class Busy(OSError):
+    """Amazfish was writing while Pulsus copied: no snapshot was taken,
+    try again later."""
+
+
+# The first bytes of an SQLite file: its header, with the write mode at
+# offset 18 (2 = WAL) and a change counter every commit raises at 24.
+_HEADER = 100
+
+
 def snapshot(source, target):
-    """Copy the database `source` to `target` without writing to the
-    source: SQLite's backup API on a read-only connection, so the copy is
-    consistent even while Amazfish writes. Returns `target`."""
+    """Copy the database `source` to `target` without writing to it and
+    without taking an SQLite lock, so Amazfish's writes never fail
+    because of Pulsus (docs/amazfish-data.md#reading-safely). Raises
+    Busy if Amazfish wrote during the copy; `target` then stays as it
+    was. Returns `target`."""
+    source = Path(source).resolve()
     target = Path(target)
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp = target.with_suffix(".tmp")
     tmp.unlink(missing_ok=True)
-    src = sqlite3.connect(f"{Path(source).resolve().as_uri()}?mode=ro", uri=True)
+    try:
+        if _state(source)[2][18:19] == b"\x02":
+            _backup(source, tmp)
+        else:
+            _copy(source, tmp)
+        _check(tmp)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+    tmp.replace(target)
+    return target
+
+
+def _state(path):
+    st = path.stat()
+    with open(path, "rb") as f:
+        return st.st_mtime_ns, st.st_size, f.read(_HEADER)
+
+
+def _writing(path):
+    """A rollback journal with content: a transaction has started, and
+    the database file may be half written."""
+    try:
+        return path.with_name(path.name + "-journal").stat().st_size > 0
+    except FileNotFoundError:
+        return False
+
+
+def _copy(source, tmp):
+    """The file's bytes, kept only if no transaction ran during the copy:
+    a writer creates the journal before it changes the file and raises
+    the change counter before it deletes the journal."""
+    before = _state(source)
+    if _writing(source):
+        raise Busy(f"{source.name} is being written")
+    shutil.copyfile(source, tmp)
+    if _writing(source) or _state(source) != before:
+        raise Busy(f"{source.name} changed during the copy")
+
+
+def _backup(source, tmp):
+    """In WAL mode readers never block writers, and the newest commits
+    may be only in the -wal file: SQLite's backup API."""
+    src = sqlite3.connect(f"{source.as_uri()}?mode=ro", uri=True)
     try:
         dst = sqlite3.connect(tmp)
         try:
@@ -52,5 +109,13 @@ def snapshot(source, target):
             dst.close()
     finally:
         src.close()
-    tmp.replace(target)
-    return target
+
+
+def _check(path):
+    db = sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)
+    try:
+        result = db.execute("PRAGMA quick_check").fetchone()[0]
+    finally:
+        db.close()
+    if result != "ok":
+        raise sqlite3.DatabaseError(f"copy is damaged: {result}")

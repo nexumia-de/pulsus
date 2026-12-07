@@ -7,7 +7,7 @@ import logging
 from gi.repository import Gio, GLib, GObject
 
 from pulsus import settings
-from pulsus.data.location import find_database, snapshot
+from pulsus.data.location import Busy, find_database, snapshot
 from pulsus.data.store import Store
 
 log = logging.getLogger("pulsus.source")
@@ -15,6 +15,10 @@ log = logging.getLogger("pulsus.source")
 # Amazfish writes a sync in many small transactions: wait until it has
 # been quiet this long before taking a new snapshot.
 SETTLE_MS = 3000
+# A copy Amazfish wrote into is thrown away and tried again after
+# SETTLE_MS, this many times; after that the old snapshot stays until
+# the folder changes again.
+TRIES = 5
 
 
 class Source(GObject.Object):
@@ -31,6 +35,7 @@ class Source(GObject.Object):
         self._monitors = []
         self._timeout = 0
         self._stamp = None
+        self._tries = 0
         self.reload()
         if watch and self.path is not None:
             self._watch()
@@ -60,6 +65,9 @@ class Source(GObject.Object):
         try:
             target = snapshot(self.path, settings.cache_dir() / "amazfish-snapshot.sqlite")
             new = Store(target, folder=self.path.parent)
+        except Busy as e:
+            self._try_again(e)
+            return False
         except Exception as e:   # sqlite3.Error, OSError: keep the old one
             log.warning("can't read %s: %s", self.path, e)
             self.error = str(e)
@@ -69,8 +77,18 @@ class Source(GObject.Object):
         self.store = new
         self.error = None
         self._stamp = stamp
+        self._tries = 0
         log.debug("snapshot of %s", self.path)
         return True
+
+    def _try_again(self, reason):
+        self._tries += 1
+        log.debug("no snapshot (%s), try %d of %d", reason, self._tries, TRIES)
+        if self.store is None:
+            self.error = ("Amazfish is saving data. Watch Health tries again "
+                          "in a moment.")
+        if self._tries < TRIES and not self._timeout:
+            self._timeout = GLib.timeout_add(SETTLE_MS, self._on_settled)
 
     def _watch(self):
         # The directory, so journals and a replaced file are seen too.
@@ -86,6 +104,7 @@ class Source(GObject.Object):
     def _on_changed(self, monitor, file, other, event):
         if not file.get_basename().startswith(self.path.name):
             return
+        self._tries = 0
         if self._timeout:
             GLib.source_remove(self._timeout)
         self._timeout = GLib.timeout_add(SETTLE_MS, self._on_settled)

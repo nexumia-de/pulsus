@@ -18,6 +18,9 @@ sources:
   - id: af-fetch
     resource: https://github.com/piggz/harbour-amazfish/blob/730b54257d72da8b24df6aa77a99490a01cec49c/daemon/src/operations/huami/activityfetchoperation.cpp
     title: Amazfish ActivityFetchOperation::saveSamples (one row per minute)
+  - id: kdb-sqlite
+    resource: https://invent.kde.org/libraries/kdb/-/blob/fb63b2b59571497b6ca877b5ca57663ea8d8ce1a/src/drivers/sqlite/SqliteConnection.cpp
+    title: KDb SqliteConnection::drv_useDatabase (sqlite3_open_v2 and PRAGMA secure_delete; no busy timeout, no journal mode)
   - id: af-ui
     resource: https://github.com/piggz/harbour-amazfish/blob/730b54257d72da8b24df6aa77a99490a01cec49c/ui/src/datasource.cpp
     title: Amazfish ui/src/datasource.cpp (heartrate < 255, its sleep calculation)
@@ -94,7 +97,7 @@ SQLite lock on it: it copies the file's bytes into
 Why no lock: KDb opens SQLite with the default rollback journal and no
 busy timeout, so while any reader holds a SHARED lock (as SQLite's
 backup API does for the whole copy) Amazfish's COMMIT fails at once
-with "database is locked". Amazfish ignores the result of
+with "database is locked"[^kdb-sqlite]. Amazfish ignores the result of
 `tg.commit()`, moves its sync point on and never fetches those minutes
 again[^af-fetch] (#29). Copying in steps does not help: Python's
 `backup(pages=…)` runs the steps back to back.

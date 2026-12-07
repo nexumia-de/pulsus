@@ -93,12 +93,15 @@ def test_amazfish_commits_while_a_snapshot_is_taken(tmp_path):
     fails because Pulsus copies the file (#29)."""
     source = demo.create(tmp_path / "amazfish.kexi", days=365)
     target = tmp_path / "snapshot.sqlite"
+    errors = []
 
     def copy():
         try:
             store.snapshot(source, target)
         except store.Busy:
             pass
+        except Exception as e:   # a torn copy kept, or quick_check failed
+            errors.append(e)
 
     for i in range(20):
         thread = threading.Thread(target=copy)
@@ -113,6 +116,7 @@ def test_amazfish_commits_while_a_snapshot_is_taken(tmp_path):
         finally:
             writer.close()
             thread.join()
+    assert errors == []
     db = sqlite3.connect(source)
     assert db.execute("SELECT count(*) FROM mi_band_activity "
                       "WHERE timestamp >= 2000000000").fetchone()[0] == 20

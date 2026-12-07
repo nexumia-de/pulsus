@@ -31,6 +31,11 @@ def pace(minutes):
     return f"{seconds // 60}:{seconds % 60:02d} min/km"
 
 
+def speed(metres_second):
+    """Metres per second -> '24.3 km/h'."""
+    return f"{metres_second * 3.6:.1f} km/h"
+
+
 def hours(value):
     """timedelta -> hours as a float (for charts)."""
     return value.total_seconds() / 3600

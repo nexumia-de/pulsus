@@ -256,9 +256,11 @@ def _workout(db, folder, rng, kind, start, end):
         ("minHeartRate", str(peak - 40), "bpm"),
         ("caloriesBurnt", str(int(seconds / 60 * (11 if kind == RUNNING else 6))), "calories"),
         ("averageSpeed", f"{speed:.3f}", "meters_second"),
+        # Amazfish writes a pace for rides as well.
+        ("paceAvg", f"{1000 / speed / 60:.2f}", "min_km"),
     ]
     if kind != CYCLING:
-        meta += [("paceAvg", f"{1000 / speed / 60:.2f}", "min_km"),
-                 ("steps", str(int(seconds / 60 * (160 if kind == RUNNING else 105))), "steps")]
+        meta.append(("steps", str(int(seconds / 60 * (160 if kind == RUNNING else 105))),
+                     "steps"))
     db.executemany("INSERT INTO sports_meta (sport_id, key, value, unit) "
                    "VALUES (?, ?, ?, ?)", [(cur.lastrowid, *m) for m in meta])

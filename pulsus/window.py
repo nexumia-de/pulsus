@@ -88,6 +88,9 @@ class Window(Adw.ApplicationWindow):
 
     def _on_active(self, *_):
         if self.is_active() and self.source.found:
+            # After midnight Today moves on even if Amazfish has not synced.
+            if self.today is not None and self.today.date_changed():
+                self.today.refresh()
             self.source.refresh()
 
     def _on_changed(self, *_):

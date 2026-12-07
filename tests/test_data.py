@@ -162,6 +162,17 @@ def test_a_damaged_copy_is_thrown_away(tmp_path, demo_db):
     assert not (tmp_path / "snapshot.tmp").exists()
 
 
+def test_a_copy_that_can_not_be_put_in_place_is_deleted(tmp_path, demo_db):
+    """Full storage or a blocked target: no .tmp copy stays behind to
+    take more space (#33)."""
+    target = tmp_path / "snapshot.sqlite"
+    target.mkdir()
+    (target / "in-the-way").touch()
+    with pytest.raises(OSError):
+        store.snapshot(demo_db, target)
+    assert not (tmp_path / "snapshot.tmp").exists()
+
+
 def test_snapshot_of_a_wal_database_has_its_newest_commits(tmp_path, demo_db):
     source = tmp_path / "amazfish.kexi"
     source.write_bytes(demo_db.read_bytes())

@@ -23,15 +23,17 @@ TRIES = 5
 
 class Source(GObject.Object):
     """`store` is a pulsus.data.Store on the newest snapshot, or None if
-    no database was found. "changed" is emitted after a new snapshot."""
+    no database was found. "changed" is emitted after a new snapshot.
+    `error` says why the newest data could not be read (the old store
+    stays), None after a good snapshot; "notify::error" follows it."""
 
     __gsignals__ = {"changed": (GObject.SignalFlags.RUN_FIRST, None, ())}
+    error = GObject.Property(type=str, default=None)
 
     def __init__(self, path=None, watch=True):
         super().__init__()
         self.path = path or find_database()
         self.store = None
-        self.error = None
         self._monitors = []
         self._timeout = 0
         self._stamp = None
@@ -70,12 +72,15 @@ class Source(GObject.Object):
             return False
         except Exception as e:   # sqlite3.Error, OSError: keep the old one
             log.warning("can't read %s: %s", self.path, e)
-            self.error = str(e)
+            # The reason without the path, so it fits a phone's banner.
+            reason = e.strerror if isinstance(e, OSError) else None
+            self.error = reason or str(e) or type(e).__name__
             return False
         if self.store is not None:
             self.store.close()
         self.store = new
-        self.error = None
+        if self.error is not None:
+            self.error = None
         self._stamp = stamp
         self._tries = 0
         log.debug("snapshot of %s", self.path)

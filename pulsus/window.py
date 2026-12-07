@@ -25,6 +25,7 @@ class Window(Adw.ApplicationWindow):
         self.set_content(self.toasts)
         self.today = None
         source.connect("changed", self._on_changed)
+        source.connect("notify::error", self._on_error)
         # Back in front: Amazfish may have synced meanwhile.
         self.connect("notify::is-active", self._on_active)
         self._show_root()
@@ -84,6 +85,7 @@ class Window(Adw.ApplicationWindow):
         from pulsus.data.source import Source
         self.source = Source(path)
         self.source.connect("changed", self._on_changed)
+        self.source.connect("notify::error", self._on_error)
         self._show_root()
 
     def _on_active(self, *_):
@@ -99,6 +101,17 @@ class Window(Adw.ApplicationWindow):
         for page in self._pages():
             if hasattr(page, "refresh"):
                 page.refresh()
+
+    def _on_error(self, *_):
+        """A snapshot failed or worked again: Today's banner says so."""
+        if self.today is not None:
+            self.today.update_status()
+
+    def try_again(self):
+        """Today's banner after a failed snapshot."""
+        self.source.refresh()
+        if self.source.error:
+            self.toast("Watch Health still can't read Amazfish's data")
 
     def _pages(self):
         stack = self.nav.get_navigation_stack()

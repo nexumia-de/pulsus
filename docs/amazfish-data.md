@@ -125,6 +125,17 @@ shows its "no data" page with a note that Amazfish is saving data, and
 Today once the retry succeeds. Older Amazfish versions lack some tables;
 every query checks first.
 
+When a snapshot fails for another reason (full storage, an unreadable
+cache, a damaged copy), the old snapshot stays and `Source.error` holds
+the reason (an `OSError` without its path, so it fits a phone's
+banner); its `notify::error` shows Today's banner "Watch Health can't
+read Amazfish's newest data: …" with **Try Again**, which takes a
+snapshot at once. That banner replaces the 24-hour "open Amazfish to
+sync" banner, because syncing the watch does not help then, and the line
+at the bottom says "Newest data Watch Health could read from Amazfish".
+A good snapshot clears it (#33). A failed copy never leaves its `.tmp`
+file behind, also when the final rename fails.
+
 ## Checking on the phone
 
 About ▸ Troubleshooting shows a text made by `data/report.py`: the

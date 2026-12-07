@@ -195,6 +195,49 @@ def test_new_snapshot_refreshes_the_pages(app, tmp_path):
     window.destroy()
 
 
+def test_a_failed_snapshot_shows_a_banner_with_try_again(app, tmp_path):
+    """After a good snapshot, a failing one keeps the old data but says
+    so instead of sending the user to Amazfish (#33)."""
+    import sqlite3
+    import time
+    from pulsus import demo
+    db = demo.create(tmp_path / "amazfish.kexi", days=20)
+    window = new_window(app, db)
+    old = window.source.store
+    con = sqlite3.connect(db)   # Amazfish syncs
+    con.execute("INSERT INTO mi_band_activity (timestamp, steps, heartrate, raw_kind) "
+                "VALUES (?, 5, 70, 1)", (int(time.time()) + 600,))
+    con.commit()
+    con.close()
+    cache = settings.cache_dir()
+    cache.chmod(0o500)          # stands in for full storage
+    try:
+        window.source.refresh()
+        iterate()
+        banner = window.today.banner
+        assert window.source.store is old
+        assert banner.get_revealed()
+        assert banner.get_title().startswith(
+            "Watch Health can't read Amazfish's newest data: ")
+        assert "Open Amazfish" not in banner.get_title()
+        assert banner.get_button_label() == "Try Again"
+        assert "could read" in window.today.status.get_label()
+        assert not list(cache.glob("*.tmp"))
+        banner.emit("button-clicked")   # still failing
+        iterate()
+        assert banner.get_revealed()
+    finally:
+        cache.chmod(0o700)
+    banner.emit("button-clicked")
+    iterate()
+    assert window.source.error is None
+    assert window.source.store is not old
+    assert not banner.get_revealed()
+    assert not banner.get_button_label()
+    assert "could read" not in window.today.status.get_label()
+    window.destroy()
+
+
 def test_today_without_sleep_has_no_resting_heart_rate(app, tmp_path):
     """Worn only while awake: "–", not the lowest awake pulse (#31). The
     card stays, with the latest reading, also when no day of the last

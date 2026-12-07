@@ -45,8 +45,10 @@ class TodayPage(Adw.NavigationPage):
         menu.update_property([Gtk.AccessibleProperty.LABEL], ["Main Menu"])
         header.pack_end(menu)
         toolbar.add_top_bar(header)
-        self.banner = Adw.Banner()
+        self.banner = Adw.Banner(use_markup=False)   # the error is plain text
+        self.banner.connect("button-clicked", lambda *_: window.try_again())
         toolbar.add_top_bar(self.banner)
+        self._last = None
 
         self.cards = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE,
                                  homogeneous=True, max_children_per_line=3,
@@ -116,18 +118,34 @@ class TodayPage(Adw.NavigationPage):
                         self._fill_level)(store, metric, card)
         self._fill_workout(store)
         self._fill_summary(store)
-        last = store.last_sample()
-        now = datetime.now()
+        self._last = store.last_sample()
+        self.update_status()
+
+    def update_status(self):
+        """The line at the bottom and the banner: a snapshot that failed
+        (#33) comes before data that is old, because syncing the watch
+        does not help then."""
+        last, now = self._last, datetime.now()
+        error = self.window.source.error
         if last is None:
             self.status.set_label("Amazfish has not stored any data yet.")
         else:
-            self.status.set_label(f"Newest data from Amazfish: {text.ago(last, now)}. "
+            newest = ("Newest data Watch Health could read from Amazfish"
+                      if error else "Newest data from Amazfish")
+            self.status.set_label(f"{newest}: {text.ago(last, now)}. "
                                   "Watch Health only shows what Amazfish has downloaded "
                                   "from the watch.")
+        if error:
+            self.banner.set_title(
+                f"Watch Health can't read Amazfish's newest data: {error}")
+            self.banner.set_button_label("Try Again")
+            self.banner.set_revealed(True)
+            return
         stale = last is None or now - last > STALE
         self.banner.set_title(
             "No new data from Amazfish for over a day. Open Amazfish to sync the watch."
             if stale else "")
+        self.banner.set_button_label(None)
         self.banner.set_revealed(stale)
 
     def _daily(self, store, metric):

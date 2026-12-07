@@ -108,17 +108,21 @@ class Store:
 
     def daily_resting_heart_rate(self, first, last):
         """Estimate: the average of each day's RESTING_READINGS lowest
-        one-minute readings (docs/amazfish-data.md#heart-rate)."""
+        one-minute readings, only on days with at least RESTING_READINGS
+        readings from asleep minutes, so the lowest ones are resting
+        ones (docs/amazfish-data.md#heart-rate)."""
         if not self.has("mi_band_activity"):
             return {}
         day = self._DAY.format(ts="timestamp")
         return self._daily(
             "resting",
             f"SELECT d, avg(hr) FROM (SELECT {day} AS d, heartrate AS hr, "
-            f"row_number() OVER (PARTITION BY {day} ORDER BY heartrate) AS n "
+            f"row_number() OVER (PARTITION BY {day} ORDER BY heartrate) AS n, "
+            f"sum(raw_kind = {KIND_SLEEP}) OVER (PARTITION BY {day}) AS asleep "
             "FROM mi_band_activity WHERE timestamp >= ? AND timestamp < ? "
-            "AND heartrate BETWEEN ? AND ?) WHERE n <= ? GROUP BY d",
-            first, last, HR_MIN, HR_MAX, RESTING_READINGS)
+            "AND heartrate BETWEEN ? AND ?) WHERE n <= ? AND asleep >= ? "
+            "GROUP BY d",
+            first, last, HR_MIN, HR_MAX, RESTING_READINGS, RESTING_READINGS)
 
     def daily_heart_rate_range(self, first, last):
         """date -> (lowest, average, highest) one-minute reading."""

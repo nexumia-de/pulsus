@@ -204,9 +204,15 @@ rows, so workouts with and without GPS show the same numbers.
 `heartrate < 255`[^af-ui]); Pulsus also drops 0. Missing minutes stay
 gaps in the charts. Amazfish stores no resting heart rate, so Pulsus
 **estimates** it: the average of the day's 30 lowest one-minute readings
-(`data/values.py`). These are mostly sleeping minutes, so the
-estimate runs a few beats below the watch's own resting value; it is
-labelled as an estimate.
+(`data/values.py`). A day gets the estimate only when it has at least
+30 readings from asleep minutes (`raw_kind` 120, [sleep](#sleep)), so
+the 30 lowest are resting ones; a day worn only for a workout, from the
+evening on or with no sleep recorded has no resting heart rate: "–" on
+Today, a gap in the chart, left out of averages and the normal range
+(#31). Today's value appears once the night has 30 such minutes, so
+not in the first minutes after midnight. These are mostly sleeping
+minutes, so the estimate runs a few beats below the watch's own resting
+value; it is labelled as an estimate.
 
 ## Sleep
 

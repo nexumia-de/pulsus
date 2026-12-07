@@ -27,6 +27,10 @@ class TodayPage(Adw.NavigationPage):
         super().__init__(title=NAME, tag="today")
         self.window = window
         self.day = date.today()
+        # Showing today follows the clock past midnight; a day picked
+        # with ‹ stays (#32).
+        self.follow = True
+        self.refreshed_on = None
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
         self.title = Adw.WindowTitle(title="Today")
@@ -82,7 +86,12 @@ class TodayPage(Adw.NavigationPage):
 
     def show_day(self, day):
         self.day = min(day, date.today())
+        self.follow = self.day == date.today()
         self.refresh()
+
+    def date_changed(self):
+        """True when the date has changed since the last refresh."""
+        return self.refreshed_on != date.today()
 
     def _on_metric(self, card, metric):
         self.window.show_metric(metric.id, self.day)
@@ -94,8 +103,9 @@ class TodayPage(Adw.NavigationPage):
         if store is None:
             return
         today = date.today()
-        if self.day > today:
+        if self.day > today or self.follow:
             self.day = today
+        self.refreshed_on = today
         self.title.set_title(text.day(self.day))
         self.title.set_subtitle("" if self.day == today else f"{self.day:%A}")
         self.next.set_sensitive(self.day < today)

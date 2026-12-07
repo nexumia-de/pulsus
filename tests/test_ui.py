@@ -195,6 +195,76 @@ def test_new_snapshot_refreshes_the_pages(app, tmp_path):
     window.destroy()
 
 
+def _pass_midnight(monkeypatch):
+    """Moves date.today() one day on in every module that asks it."""
+    import sys
+    from datetime import date, timedelta
+    real = date.today()
+
+    class Tomorrow(date):
+        @classmethod
+        def today(cls):
+            return real + timedelta(days=1)
+
+    for name, module in list(sys.modules.items()):
+        if name.startswith("pulsus") and getattr(module, "date", None) is date:
+            monkeypatch.setattr(module, "date", Tomorrow)
+    return real
+
+
+def test_today_moves_on_after_midnight(app, tmp_path, monkeypatch):
+    """#32: a page showing today follows the clock, on a new snapshot and
+    when the window comes back to the front; a picked day stays."""
+    from datetime import timedelta
+    from pulsus import demo
+    window = new_window(app, demo.create(tmp_path / "amazfish.kexi", days=20))
+    assert window.today.title.get_title() == "Today"
+    real = _pass_midnight(monkeypatch)
+    store = window.source.store
+    monkeypatch.setattr(window, "is_active", lambda: True)
+    window._on_active()
+    iterate()
+    assert window.source.store is store  # no new snapshot needed
+    assert window.today.day == real + timedelta(days=1)
+    assert window.today.title.get_title() == "Today"
+    window._on_changed()
+    assert window.today.title.get_title() == "Today"
+    window.show_metric("steps")
+    iterate()
+    assert visible(window).day == real + timedelta(days=1)
+    window.destroy()
+
+
+def test_today_moves_on_while_the_window_stays_in_front(app, tmp_path, monkeypatch):
+    """#32: no sync and no focus change; the minute clock moves Today on."""
+    from datetime import timedelta
+    from pulsus import demo
+    window = new_window(app, demo.create(tmp_path / "amazfish.kexi", days=20))
+    real = _pass_midnight(monkeypatch)
+    window._on_clock()
+    assert window.today.day == real + timedelta(days=1)
+    assert window.today.title.get_title() == "Today"
+    window.destroy()
+
+
+def test_a_picked_day_stays_after_midnight(app, tmp_path, monkeypatch):
+    from datetime import date, timedelta
+    from pulsus import demo
+    window = new_window(app, demo.create(tmp_path / "amazfish.kexi", days=20))
+    picked = date.today() - timedelta(days=2)
+    window.today.show_day(picked)
+    _pass_midnight(monkeypatch)
+    window._on_changed()
+    assert window.today.day == picked
+    window.today.next.emit("clicked")
+    window.today.next.emit("clicked")
+    window.today.next.emit("clicked")
+    assert window.today.title.get_title() == "Today"
+    window._on_changed()
+    assert window.today.title.get_title() == "Today"
+    window.destroy()
+
+
 def test_today_without_sleep_has_no_resting_heart_rate(app, tmp_path):
     """Worn only while awake: "–", not the lowest awake pulse (#31). The
     card stays, with the latest reading, also when no day of the last

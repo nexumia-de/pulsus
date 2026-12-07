@@ -24,6 +24,13 @@ def minutes_seconds(seconds):
     return f"{seconds // 60}:{seconds % 60:02d} min"
 
 
+def pace(minutes):
+    """Minutes per km -> '5:32 min/km'. The total seconds are rounded
+    first, so 5.99583 is '6:00', not '5:60'."""
+    seconds = round(minutes * 60)
+    return f"{seconds // 60}:{seconds % 60:02d} min/km"
+
+
 def hours(value):
     """timedelta -> hours as a float (for charts)."""
     return value.total_seconds() / 3600

@@ -29,8 +29,7 @@ def _row(title, value, subtitle=""):
 
 def pace(seconds, metres):
     """'5:32 min/km'."""
-    per_km = round(seconds / (metres / 1000))
-    return f"{per_km // 60}:{per_km % 60:02d} min/km"
+    return text.pace(seconds / metres * 1000 / 60)
 
 
 class WorkoutPage(Adw.NavigationPage):

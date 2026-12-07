@@ -10,7 +10,7 @@ ICONS = dict.fromkeys(CYCLING, "pulsus-cycling-symbolic")
 # Shown first, in this order: key, title, how.
 NUMBERS = (
     ("distanceMeters", "Distance", lambda v: f"{v / 1000:.2f} km"),
-    ("paceAvg", "Average pace", lambda v: f"{int(v)}:{round(v % 1 * 60):02d} min/km"),
+    ("paceAvg", "Average pace", text.pace),
     ("averageHR", "Average heart rate", lambda v: f"{v:.0f} bpm"),
     ("maxHR", "Highest heart rate", lambda v: f"{v:.0f} bpm"),
     ("caloriesBurnt", "Energy", lambda v: f"{v:.0f} kcal"),

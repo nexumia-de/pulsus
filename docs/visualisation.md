@@ -54,7 +54,10 @@ current versions), on 2026-11-04 at the owner's request:
   page moves on to the new day after midnight (on the next snapshot,
   when the window comes back to the front, or within a minute while it
   stays open); a day picked with ‹ stays (#32). At the bottom when
-  Amazfish last stored data; a banner after 24 h without new data.
+  Amazfish last stored data; a banner after 24 h without new data, or,
+  when Watch Health could not copy Amazfish's newest data, a banner
+  with the reason and Try Again instead
+  ([reading safely](amazfish-data.md#reading-safely)).
 - **Metric**: Day / Week / Month / Year (Day only where it exists; the
   year shows 52 weekly averages), headline, trend sentence, chart,
   numbers, normal range, "How It Is Measured". Day views: steps per

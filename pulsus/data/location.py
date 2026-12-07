@@ -51,7 +51,7 @@ def snapshot(source, target):
     without taking an SQLite lock, so Amazfish's writes never fail
     because of Pulsus (docs/amazfish-data.md#reading-safely). Raises
     Busy if Amazfish wrote during the copy; `target` then stays as it
-    was. Returns `target`."""
+    was, and on any failure no `.tmp` file is left. Returns `target`."""
     source = Path(source).resolve()
     target = Path(target)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -63,10 +63,11 @@ def snapshot(source, target):
         else:
             _copy(source, tmp)
         _check(tmp)
+        tmp.replace(target)
     except BaseException:
+        # A half-written copy would only take more of a full disk.
         tmp.unlink(missing_ok=True)
         raise
-    tmp.replace(target)
     return target
 
 

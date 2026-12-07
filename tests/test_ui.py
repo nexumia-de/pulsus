@@ -195,6 +195,85 @@ def test_new_snapshot_refreshes_the_pages(app, tmp_path):
     window.destroy()
 
 
+def test_a_failed_snapshot_shows_a_banner_with_try_again(app, tmp_path):
+    """After a good snapshot, a failing one keeps the old data but says
+    so instead of sending the user to Amazfish (#33)."""
+    import sqlite3
+    import time
+    from pulsus import demo
+    db = demo.create(tmp_path / "amazfish.kexi", days=20)
+    window = new_window(app, db)
+    old = window.source.store
+    con = sqlite3.connect(db)   # Amazfish syncs
+    con.execute("INSERT INTO mi_band_activity (timestamp, steps, heartrate, raw_kind) "
+                "VALUES (?, 5, 70, 1)", (int(time.time()) + 600,))
+    con.commit()
+    con.close()
+    cache = settings.cache_dir()
+    cache.chmod(0o500)          # stands in for full storage
+    try:
+        window.source.refresh()
+        iterate()
+        banner = window.today.banner
+        assert window.source.store is old
+        assert banner.get_revealed()
+        assert banner.get_title().startswith(
+            "Watch Health can't read Amazfish's newest data: ")
+        assert "Open Amazfish" not in banner.get_title()
+        assert banner.get_button_label() == "Try Again"
+        assert "could read" in window.today.status.get_label()
+        assert not list(cache.glob("*.tmp"))
+        banner.emit("button-clicked")   # still failing
+        iterate()
+        assert banner.get_revealed()
+    finally:
+        cache.chmod(0o700)
+    banner.emit("button-clicked")
+    iterate()
+    assert window.source.error is None
+    assert window.source.store is not old
+    assert not banner.get_revealed()
+    assert not banner.get_button_label()
+    assert "could read" not in window.today.status.get_label()
+    window.destroy()
+
+
+def test_try_again_while_amazfish_writes(app, tmp_path, monkeypatch):
+    """Try Again during one of Amazfish's commits waits for it instead of
+    saying it failed; a copy that never gets a quiet moment shows the
+    banner instead of staying silent (#33)."""
+    import sqlite3
+    from pulsus import demo
+    from pulsus.data.source import TRIES
+    db = demo.create(tmp_path / "amazfish.kexi", days=3)
+    window = new_window(app, db)
+    old = window.source.store
+    toasts = []
+    monkeypatch.setattr(window, "toast", toasts.append)
+    writer = sqlite3.connect(db)
+    writer.execute("BEGIN")
+    writer.execute("INSERT INTO mi_band_activity (timestamp, steps) VALUES (1, 5)")
+    window.try_again()
+    assert toasts == ["Amazfish is saving data. Watch Health tries again in a moment."]
+    for _ in range(TRIES - 1):
+        GLib.source_remove(window.source._timeout)
+        window.source._on_settled()
+    iterate()
+    assert not window.source.waiting
+    assert window.source.store is old
+    banner = window.today.banner
+    assert banner.get_revealed()
+    assert banner.get_title().endswith("Amazfish was saving data during every try")
+    writer.commit()
+    writer.close()
+    window.try_again()
+    iterate()
+    assert len(toasts) == 1
+    assert window.source.store is not old
+    assert not banner.get_revealed()
+    window.destroy()
+
+
 def _pass_midnight(monkeypatch):
     """Moves date.today() one day on in every module that asks it."""
     import sys

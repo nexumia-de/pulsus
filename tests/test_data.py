@@ -1,8 +1,11 @@
 """Reading Amazfish's database: finding it, the read-only snapshot, and
 the daily values, checked against hand-made minutes."""
 import os
+import shutil
 import sqlite3
 import stat
+import threading
+import time as time_module
 from datetime import date, datetime, time, timedelta
 
 import pytest
@@ -67,20 +70,113 @@ def test_snapshot_never_writes_to_amazfish(tmp_path, demo_db):
 
 
 def test_snapshot_while_amazfish_holds_a_write_transaction(tmp_path, demo_db):
+    """Amazfish's file may be half written: no copy, the old one stays."""
     source = tmp_path / "amazfish.kexi"
     source.write_bytes(demo_db.read_bytes())
+    target = store.snapshot(source, tmp_path / "snapshot.sqlite")
+    before = target.read_bytes()
     writer = sqlite3.connect(source)
     writer.execute("BEGIN")
     writer.execute("INSERT INTO mi_band_activity (timestamp, steps) VALUES (1, 5)")
     try:
-        copy = store.snapshot(source, tmp_path / "snapshot.sqlite")
-        # The uncommitted row is not in the copy.
-        db = sqlite3.connect(copy)
-        assert db.execute("SELECT count(*) FROM mi_band_activity "
-                          "WHERE timestamp = 1").fetchone()[0] == 0
-        db.close()
+        with pytest.raises(store.Busy):
+            store.snapshot(source, target)
     finally:
         writer.rollback()
+        writer.close()
+    assert target.read_bytes() == before
+    assert not target.with_suffix(".tmp").exists()
+
+
+def test_amazfish_commits_while_a_snapshot_is_taken(tmp_path):
+    """A writer set up like KDb (no busy timeout, rollback journal) never
+    fails because Pulsus copies the file (#29)."""
+    source = demo.create(tmp_path / "amazfish.kexi", days=365)
+    target = tmp_path / "snapshot.sqlite"
+    errors = []
+
+    def copy():
+        try:
+            store.snapshot(source, target)
+        except store.Busy:
+            pass
+        except Exception as e:   # a torn copy kept, or quick_check failed
+            errors.append(e)
+
+    for i in range(20):
+        thread = threading.Thread(target=copy)
+        thread.start()
+        time_module.sleep(0.005)
+        writer = sqlite3.connect(source, timeout=0, isolation_level=None)
+        try:
+            writer.execute("BEGIN")
+            writer.execute("INSERT INTO mi_band_activity (timestamp, steps, heartrate, "
+                           "raw_kind) VALUES (?, 10, 70, 1)", (2_000_000_000 + i * 60,))
+            writer.execute("COMMIT")
+        finally:
+            writer.close()
+            thread.join()
+    assert errors == []
+    db = sqlite3.connect(source)
+    assert db.execute("SELECT count(*) FROM mi_band_activity "
+                      "WHERE timestamp >= 2000000000").fetchone()[0] == 20
+    db.close()
+    # Copies that overlapped a commit were thrown away; once Amazfish is
+    # quiet, the snapshot is the file.
+    assert store.snapshot(source, target).read_bytes() == source.read_bytes()
+
+
+def test_a_copy_the_file_changed_during_is_thrown_away(tmp_path, demo_db, monkeypatch):
+    source = tmp_path / "amazfish.kexi"
+    source.write_bytes(demo_db.read_bytes())
+    target = store.snapshot(source, tmp_path / "snapshot.sqlite")
+    before = target.read_bytes()
+    copyfile = shutil.copyfile
+
+    def copy_while_amazfish_commits(src, dst):
+        copyfile(src, dst)
+        db = sqlite3.connect(source)
+        db.execute("UPDATE mi_band_activity SET steps = steps + 1 WHERE rowid = 1")
+        db.commit()
+        db.close()
+
+    monkeypatch.setattr(shutil, "copyfile", copy_while_amazfish_commits)
+    with pytest.raises(store.Busy):
+        store.snapshot(source, target)
+    assert target.read_bytes() == before
+    assert not target.with_suffix(".tmp").exists()
+    monkeypatch.setattr(shutil, "copyfile", copyfile)
+    assert store.snapshot(source, target).read_bytes() == source.read_bytes()
+
+
+def test_a_damaged_copy_is_thrown_away(tmp_path, demo_db):
+    source = tmp_path / "amazfish.kexi"
+    data = bytearray(demo_db.read_bytes())
+    page = int.from_bytes(data[16:18], "big")
+    middle = len(data) // 2 // page * page
+    data[middle:middle + page] = bytes(page)
+    source.write_bytes(bytes(data))
+    with pytest.raises(sqlite3.DatabaseError):
+        store.snapshot(source, tmp_path / "snapshot.sqlite")
+    assert not (tmp_path / "snapshot.sqlite").exists()
+    assert not (tmp_path / "snapshot.tmp").exists()
+
+
+def test_snapshot_of_a_wal_database_has_its_newest_commits(tmp_path, demo_db):
+    source = tmp_path / "amazfish.kexi"
+    source.write_bytes(demo_db.read_bytes())
+    writer = sqlite3.connect(source)
+    writer.execute("PRAGMA journal_mode=WAL")
+    writer.execute("PRAGMA wal_autocheckpoint=0")
+    writer.execute("INSERT INTO mi_band_activity (timestamp, steps) VALUES (1, 5)")
+    writer.commit()
+    try:
+        copy = store.snapshot(source, tmp_path / "snapshot.sqlite")
+        db = sqlite3.connect(copy)
+        assert db.execute("SELECT count(*) FROM mi_band_activity "
+                          "WHERE timestamp = 1").fetchone()[0] == 1
+        db.close()
+    finally:
         writer.close()
 
 

@@ -18,6 +18,9 @@ sources:
   - id: af-fetch
     resource: https://github.com/piggz/harbour-amazfish/blob/730b54257d72da8b24df6aa77a99490a01cec49c/daemon/src/operations/huami/activityfetchoperation.cpp
     title: Amazfish ActivityFetchOperation::saveSamples (one row per minute)
+  - id: kdb-sqlite
+    resource: https://invent.kde.org/libraries/kdb/-/blob/fb63b2b59571497b6ca877b5ca57663ea8d8ce1a/src/drivers/sqlite/SqliteConnection.cpp
+    title: KDb SqliteConnection::drv_useDatabase (sqlite3_open_v2 and PRAGMA secure_delete; no busy timeout, no journal mode)
   - id: af-ui
     resource: https://github.com/piggz/harbour-amazfish/blob/730b54257d72da8b24df6aa77a99490a01cec49c/ui/src/datasource.cpp
     title: Amazfish ui/src/datasource.cpp (heartrate < 255, its sleep calculation)
@@ -86,15 +89,41 @@ only ([permissions](dependencies.md#permissions)).
 
 ## Reading safely
 
-Pulsus never opens Amazfish's file for writing. It copies it with
-SQLite's backup API from a `mode=ro` connection into
+Pulsus never opens Amazfish's file for writing, and never holds an
+SQLite lock on it: it copies the file's bytes into
 `~/.cache/pulsus/amazfish-snapshot.sqlite` and reads only the copy
-(`data.snapshot`): the copy is consistent even while Amazfish writes,
-uncommitted rows are left out (tests in `tests/test_data.py`). A file
-monitor on the folder takes a new snapshot 3 s after Amazfish stopped
-writing, and again when the window comes back to the front
-(`data/source.py`). Older Amazfish versions lack some tables; every query
-checks first.
+(`data.snapshot`).
+
+Why no lock: KDb opens SQLite with the default rollback journal and no
+busy timeout, so while any reader holds a SHARED lock (as SQLite's
+backup API does for the whole copy) Amazfish's COMMIT fails at once
+with "database is locked"[^kdb-sqlite]. Amazfish ignores the result of
+`tg.commit()`, moves its sync point on and never fetches those minutes
+again[^af-fetch] (#29). Copying in steps does not help: Python's
+`backup(pages=…)` runs the steps back to back.
+
+How the copy stays consistent without a lock: a writer creates
+`amazfish.kexi-journal` before it changes the file and raises the
+header's change counter before it deletes the journal. So the copy is
+kept only if no journal with content exists before and after the copy,
+and the file's modification time, size and first 100 bytes are the same
+before and after. Otherwise `data.Busy`: the copy is thrown away, the old
+snapshot stays, and `data/source.py` tries again after 3 s, five times;
+a later change in the folder starts again. Each kept copy must pass
+`PRAGMA quick_check` (0.09 s for a year of demo data on the cloud host).
+A database in WAL mode (header byte 18 is 2; KDb does not use it) is
+still copied with the backup API from a `mode=ro` connection: there
+readers never block writers, and the newest commits may be only in the
+`-wal` file. A journal in `PERSIST` mode would look like a write that
+never ends; KDb uses the default `DELETE`. Tests in `tests/test_data.py`
+commit from a writer set up like KDb while snapshots run.
+
+A file monitor on the folder takes a new snapshot 3 s after Amazfish
+stopped writing, and again when the window comes back to the front
+(`data/source.py`). If the very first snapshot meets a write, the window
+shows its "no data" page with a note that Amazfish is saving data, and
+Today once the retry succeeds. Older Amazfish versions lack some tables;
+every query checks first.
 
 ## Checking on the phone
 

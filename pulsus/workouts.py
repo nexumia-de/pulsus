@@ -23,7 +23,6 @@ NUMBERS = (
 )
 
 
-
 def numbers(workout):
     """The watch's numbers as (title, text). Amazfish stores a pace for
     rides as well, but a ride is measured by its speed (km/h)."""

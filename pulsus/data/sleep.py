@@ -48,22 +48,12 @@ def _sleeps(moments):
     return sleeps
 
 
-def main_sleep(night, moments):
-    """The Sleep of `night` from the asleep minutes `moments` (datetimes,
-    oldest first), or None.
-
-    The night is the sleep with the most asleep time plus every other
-    sleep of at least SLEEP_MIN that starts after EVENING and lies within
-    NIGHT_GAP of the night, so one long wake-up does not cut the night in two."""
-    sleeps = _sleeps(moments)
-    if not sleeps:
-        return None
-    main = max(sleeps, key=_asleep)
-    if _asleep(main) < SLEEP_MIN:
-        return None
-    evening = datetime.combine(night - timedelta(days=1), EVENING)
-    start, end = main[0][0], main[-1][1]
-    joined = True
+def _night(seed, sleeps, evening):
+    """`seed` grown by every other sleep of at least SLEEP_MIN that starts
+    at EVENING or later and lies within NIGHT_GAP of it, repeated:
+    (start, end). A seed before EVENING (an afternoon sleep) stays alone."""
+    start, end = seed[0][0], seed[-1][1]
+    joined = start >= evening
     while joined:
         joined = False
         for s in sleeps:
@@ -73,6 +63,25 @@ def main_sleep(night, moments):
             if a - end <= NIGHT_GAP and start - b <= NIGHT_GAP:
                 start, end = min(start, a), max(end, b)
                 joined = True
-    segments = [(a, b) for s in sleeps for a, b in s if start <= a and b <= end]
-    return Sleep(night, start, end, sum((b - a for a, b in segments), timedelta()),
-                 segments)
+    return start, end
+
+
+def main_sleep(night, moments):
+    """The Sleep of `night` from the asleep minutes `moments` (datetimes,
+    oldest first), or None.
+
+    Every sleep of at least SLEEP_MIN is grown into a night (`_night`), so
+    one long wake-up does not cut the night in two; the night with the
+    most asleep time wins, also against a single longer nap."""
+    sleeps = _sleeps(moments)
+    evening = datetime.combine(night - timedelta(days=1), EVENING)
+    best = None
+    for seed in sleeps:
+        if _asleep(seed) < SLEEP_MIN:
+            continue
+        start, end = _night(seed, sleeps, evening)
+        segments = [(a, b) for s in sleeps for a, b in s if start <= a and b <= end]
+        asleep = sum((b - a for a, b in segments), timedelta())
+        if best is None or asleep > best.asleep:
+            best = Sleep(night, start, end, asleep, segments)
+    return best

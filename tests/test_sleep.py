@@ -68,3 +68,25 @@ def test_short_sleep_does_not_join_but_counts_inside_the_night():
 def test_no_night_from_a_short_doze():
     assert sleep.main_sleep(NIGHT, list(minutes(at(2, 3), at(2, 3, 15)))) is None
     assert sleep.main_sleep(NIGHT, []) is None
+
+
+def test_night_in_two_parts_wins_against_a_longer_nap():
+    # Each half is shorter than the nap, together they are longer.
+    morning = [*minutes(at(2, 0), at(2, 2)), *minutes(at(2, 3, 30), at(2, 5)),
+               *minutes(at(2, 8, 30), at(2, 11))]
+    s = sleep.main_sleep(NIGHT, morning)
+    assert (s.start, s.end) == (at(2, 0), at(2, 5))
+    assert s.asleep == timedelta(hours=3, minutes=30)
+    afternoon = [*minutes(at(1, 13), at(1, 16)), *minutes(at(1, 23), at(2, 1, 45)),
+                 *minutes(at(2, 3), at(2, 5, 30))]
+    s = sleep.main_sleep(NIGHT, afternoon)
+    assert (s.start, s.end) == (at(1, 23), at(2, 5, 30))
+
+
+def test_afternoon_sleep_does_not_pull_in_the_evening():
+    # A long sleep before 18:00 can be the night on its own, but it does
+    # not chain through an evening doze into the night.
+    moments = [*minutes(at(1, 15), at(1, 17)), *minutes(at(1, 18, 30), at(1, 19)),
+               *minutes(at(1, 21, 30), at(2, 1))]
+    s = sleep.main_sleep(NIGHT, moments)
+    assert (s.start, s.end) == (at(1, 18, 30), at(2, 1))

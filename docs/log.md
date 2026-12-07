@@ -1,7 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-07
-* **Fix**: [Amazfish's data](amazfish-data.md#sleep): a wake-up of more than 60 min no longer drops the rest of the night (#30). `data/sleep.py` joins every other sleep of at least 20 min that starts from 18:00 on and lies within 3 h of the night; afternoon naps stay out. The Sleep explanation says so; `tests/test_sleep.py` covers the night of the issue, a night in three parts and naps.
+* **Fix**: [Amazfish's data](amazfish-data.md#sleep): a wake-up of more than 60 min no longer drops the rest of the night (#30). `data/sleep.py` joins every other sleep of at least 20 min that starts from 18:00 on and lies within 3 h of the night; afternoon naps stay out. The Sleep explanation says so; `tests/test_sleep.py` covers the night of the issue, a night in three parts and naps. Review: every sleep of at least 20 min grows into a night and the night with the most asleep time wins, so a night in two parts is no longer lost to one longer nap.
 
 ## 2026-12-06
 * **Update**: the reusable workflows of phosh-toolkit are pinned to v0.10.0 (`3cf8d3f`, before v0.8.1). Its Flatpak workflow takes each screenshot once (phone, light) on a pull request instead of at every size and colour scheme, and a newer push cancels the builds of the older one; release pull requests, pushes to the default branch and tags are unchanged. The `phosh-toolkit` module in the manifest stays at its tag.

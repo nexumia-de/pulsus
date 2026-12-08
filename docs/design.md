@@ -37,7 +37,7 @@ carries information alone.
 
 | Screen | Narrow (≤ 600 sp) | Wide |
 |---|---|---|
-| Today | one column of cards | two or three columns (flow box), clamped to 1100 px |
+| Today | one column of cards below 700 sp | two columns of equal width from 700 sp (a phone in landscape too), clamped to 1100 px |
 | Metric | four range buttons, 44 px high, headline, chart 220 px, number rows | clamped to 760 px |
 | Summary | three groups of rows: last 7 days, streak, records | same |
 | Workouts | rows by month | same |

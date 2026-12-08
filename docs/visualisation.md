@@ -70,7 +70,10 @@ current versions), on 2026-11-04 at the owner's request:
   first weekday on the left and the day shown ("Today", or its weekday)
   on the right, so an empty last slot reads as "nothing yet" (#27); a
   card for the last workout and a Summary card with its own icon. Each
-  card is as tall as its content (no homogeneous flow box, #27). Previous/next day in the header. Showing today, the
+  card is as tall as its content (no homogeneous flow box, #27), at every
+  width: a breakpoint sets one or two columns and each card asks for its
+  column's full width, because `GtkFlowBox` measures a row's height at
+  the cards' natural width (#58). Previous/next day in the header. Showing today, the
   page moves on to the new day after midnight (on the next snapshot,
   when the window comes back to the front, or within a minute while it
   stays open); a day picked with ‹ stays (#32). At the bottom when

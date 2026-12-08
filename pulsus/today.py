@@ -79,8 +79,12 @@ class TodayPage(Adw.NavigationPage):
         self.summary_card = Card("Summary", "pulsus-summary-symbolic")
         self.summary_card.connect("clicked", lambda *_: window.show_summary())
         self.cards.append(self.summary_card)
+        # Equal minimum widths, so the flow box gives both columns the same
+        # width with large text too (cards' minimums differ there, #58).
+        self._card_widths = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
         for child in list(_children(self.cards)):
             child.set_focusable(False)
+            self._card_widths.add_widget(child.get_child())
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18,
                       margin_top=12, margin_bottom=24, margin_start=12, margin_end=12)

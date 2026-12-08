@@ -35,4 +35,7 @@ def y_range(values, zero, span=0, top=None):
         low, high = low - (high - ceiling), ceiling
     if low < 0:
         low, high = 0, high - low
+    if ceiling is not None:
+        # Data that already fills 0..top: the whole scale, not past it.
+        high = min(high, ceiling)
     return low, high

@@ -88,3 +88,19 @@ def test_round_course_has_one_label():
     assert labels((100, 100), (110, 105)) == [((100, 100), "Start and end", True)]
     apart = labels((100, 100), (200, 100))
     assert [text for _, text, _ in apart] == ["Start", "End"]
+
+
+def test_data_filling_the_whole_scale_stays_within_it():
+    # Stress readings of 5 to 95 on the Day view: 0-100, not 0-150.
+    ticks, low, high = axis([5, 50, 95], BY_ID["stress"])
+    assert (low, high) == (0, 100) and ticks == [0, 25, 50, 75, 100]
+    _, low, high = axis([0, 100], BY_ID["spo2"], count=2)
+    assert (low, high) == (0, 100)
+
+
+def test_hint_names_the_line_only_when_it_has_points():
+    # Three days in a week are too few for a 7-day average.
+    days = {TODAY - timedelta(days=n): 40.0 for n in (1, 3, 5)}
+    view = period_view(Store(days, "daily_hrv"), BY_ID["hrv"], TODAY, 7, 8000,
+                       now=EVENING)
+    assert view.series.average and not view.series.has_average()

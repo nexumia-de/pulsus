@@ -83,6 +83,10 @@ class Series:
     y_top: float = None
     y_digits: int = None
 
+    def has_average(self):
+        """Whether the 7-day average line has a point to draw."""
+        return any(y is not None for _, y in self.average)
+
 
 class Chart(Gtk.Widget):
     __gtype_name__ = "PulsusChart"

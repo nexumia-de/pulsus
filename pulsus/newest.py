@@ -27,6 +27,7 @@ class Newest:
         self.last = None
         self._seen = False
         self._action = None
+        self._toast = None
 
     def arrived(self, last, now):
         """Take the newest sample's time; True when it is newer than data
@@ -37,6 +38,17 @@ class Newest:
         if not seen or last is None:
             return False
         return old is None or (last > old and is_stale(old, now))
+
+    def say_new_data(self):
+        """The toast for `arrived`. Amazfish writes a long sync in parts
+        that each make a snapshot: no second toast while one is shown."""
+        if self._toast is None:
+            self._toast = self.window.toast("New data from Amazfish")
+            if self._toast is not None:
+                self._toast.connect("dismissed", self._on_dismissed)
+
+    def _on_dismissed(self, *_):
+        self._toast = None
 
     def update(self, day, now):
         """`day`: the day Today shows; the banner's button is hidden there."""

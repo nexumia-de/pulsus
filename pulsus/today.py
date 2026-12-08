@@ -114,7 +114,7 @@ class TodayPage(Adw.NavigationPage):
         today, now = date.today(), datetime.now()
         last = store.last_sample()
         if self.newest.arrived(last, now):
-            self.window.toast("New data from Amazfish")
+            self.newest.say_new_data()
             if self.jumped is not None and self.jumped == self.day:
                 self.day = min(last.date(), today)
                 self.follow = self.day == today

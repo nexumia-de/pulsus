@@ -131,7 +131,9 @@ class Window(Adw.ApplicationWindow):
         return [stack.get_item(i) for i in range(stack.get_n_items())]
 
     def toast(self, message):
-        self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(message)))
+        toast = Adw.Toast(title=GLib.markup_escape_text(message))
+        self.toasts.add_toast(toast)
+        return toast
 
     # --- navigation ----------------------------------------------------
 

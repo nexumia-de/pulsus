@@ -276,13 +276,14 @@ def test_a_failed_snapshot_shows_a_banner_with_try_again(app, tmp_path):
     window.destroy()
 
 
-def _sync_now(window, db):
-    """Amazfish stores a minute from now and Watch Health takes a snapshot."""
+def _sync_now(window, db, at=None):
+    """Amazfish stores a minute (from now, or `at`) and Watch Health takes
+    a snapshot."""
     import sqlite3
     import time
     con = sqlite3.connect(db)
     con.execute("INSERT INTO mi_band_activity (timestamp, steps, heartrate, raw_kind) "
-                "VALUES (?, 5, 70, 1)", (int(time.time()),))
+                "VALUES (?, 5, 70, 1)", (int(at.timestamp() if at else time.time()),))
     con.commit()
     con.close()
     window.source.refresh()
@@ -339,6 +340,25 @@ def test_a_sync_keeps_a_day_picked_after_the_banner(app, tmp_path, monkeypatch):
     _sync_now(window, db)
     assert toasts == ["New data from Amazfish"]
     assert window.today.day == picked
+    window.destroy()
+
+
+def test_a_sync_in_parts_makes_one_toast(app, tmp_path, monkeypatch):
+    """Amazfish writes a long sync in parts, each a snapshot: the first
+    part (still old) and the rest make one toast, and Today follows."""
+    from datetime import date, datetime, timedelta
+    from pulsus import demo
+    db = demo.create(tmp_path / "amazfish.kexi", now=datetime.now() - timedelta(days=3),
+                     days=20)
+    window = new_window(app, db)
+    shown = []
+    monkeypatch.setattr(window.toasts, "add_toast", shown.append)
+    window.today.banner.emit("button-clicked")
+    _sync_now(window, db, at=datetime.now() - timedelta(days=2))
+    assert window.today.day == date.today() - timedelta(days=2)
+    _sync_now(window, db)
+    assert [toast.get_title() for toast in shown] == ["New data from Amazfish"]
+    assert window.today.day == date.today()
     window.destroy()
 
 

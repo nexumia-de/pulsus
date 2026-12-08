@@ -77,8 +77,10 @@ current versions), on 2026-11-04 at the owner's request:
   there, hidden while that day is shown; a screen of "–" for today
   looked as if the data were lost (#26). When old data (or the first
   data) gets newer while the app is open, a toast says "New data from
-  Amazfish"; a sync while the data is fresh stays silent. If the button
-  led to the day shown, Today moves on to the new newest day (today,
+  Amazfish", once for a sync that Amazfish writes in several parts
+  (each part makes a snapshot); a sync while the data is fresh stays
+  silent. If the button led to the day shown, Today moves on to the
+  new newest day (today,
   following the clock again); a day picked with ‹ › stays. There is no
   button that opens Amazfish ([permissions](dependencies.md#permissions)).
   When Watch Health could not copy Amazfish's newest data, a banner

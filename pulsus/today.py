@@ -35,15 +35,22 @@ class TodayPage(Adw.NavigationPage):
         header = Adw.HeaderBar()
         self.title = Adw.WindowTitle(title="Today")
         header.set_title_widget(self.title)
+        # One linked ‹ | Today | › group, so the arrows read as date
+        # controls and not as Back (#22).
         self.previous = Gtk.Button(icon_name="go-previous-symbolic",
                                    tooltip_text="Previous Day")
         self.previous.update_property([Gtk.AccessibleProperty.LABEL], ["Previous Day"])
         self.previous.connect("clicked", lambda *_: self.show_day(self.day - timedelta(days=1)))
+        self.to_today = Gtk.Button(label="Today", tooltip_text="Go to Today")
+        self.to_today.connect("clicked", lambda *_: self.show_day(date.today()))
         self.next = Gtk.Button(icon_name="go-next-symbolic", tooltip_text="Next Day")
         self.next.update_property([Gtk.AccessibleProperty.LABEL], ["Next Day"])
         self.next.connect("clicked", lambda *_: self.show_day(self.day + timedelta(days=1)))
-        header.pack_start(self.previous)
-        header.pack_start(self.next)
+        days = Gtk.Box()
+        days.add_css_class("linked")
+        for button in (self.previous, self.to_today, self.next):
+            days.append(button)
+        header.pack_start(days)
         menu = Gtk.MenuButton(icon_name="open-menu-symbolic", tooltip_text="Main Menu",
                               primary=True, menu_model=window.menu_model())
         menu.update_property([Gtk.AccessibleProperty.LABEL], ["Main Menu"])
@@ -108,9 +115,16 @@ class TodayPage(Adw.NavigationPage):
         if self.day > today or self.follow:
             self.day = today
         self.refreshed_on = today
-        self.title.set_title(text.day(self.day))
+        # The weekday is the subtitle: "Sun 6 Dec" does not fit next to
+        # the ‹ | Today | › group at 360 px.
+        title = text.day(self.day, today)
+        if self.day < today - timedelta(days=1):
+            title = text.short_day(self.day) + (
+                f" {self.day.year}" if self.day.year != today.year else "")
+        self.title.set_title(title)
         self.title.set_subtitle("" if self.day == today else f"{self.day:%A}")
         self.next.set_sensitive(self.day < today)
+        self.to_today.set_sensitive(self.day < today)
         first = store.first_day()
         self.previous.set_sensitive(first is None or self.day > first)
         since = self.day - timedelta(days=stats.BASELINE_DAYS + 7)

@@ -84,9 +84,11 @@ def split(daily, last, recent_days=7, earlier_days=28):
     return recent, earlier
 
 
-def trend_sentence(daily, last, what, recent_days=7, earlier_days=28):
+def trend_sentence(daily, last, what, recent_days=7, earlier_days=28,
+                   lead="Last 7 days"):
     """'Last 7 days: steps 9% higher than in the 4 weeks before.' or
-    None. `last` is the last complete day (`last_complete_day`)."""
+    None. `last` is the last complete day (`last_complete_day`); an
+    earlier period says so in `lead` ("7 days to 30 Nov", #22)."""
     recent, earlier = split(daily, last, recent_days, earlier_days)
     if len(earlier) < BASELINE_MIN_DAYS or len(recent) < 3:
         return None
@@ -95,9 +97,9 @@ def trend_sentence(daily, last, what, recent_days=7, earlier_days=28):
         return None
     period = f"the {earlier_days // 7} weeks before"
     if abs(change) < SAME:
-        return f"Last 7 days: {what} about the same as in {period}."
+        return f"{lead}: {what} about the same as in {period}."
     direction = "higher" if change > 0 else "lower"
-    return f"Last 7 days: {what} {abs(change):.0%} {direction} than in {period}."
+    return f"{lead}: {what} {abs(change):.0%} {direction} than in {period}."
 
 
 def nice_ticks(low, high, count=4):

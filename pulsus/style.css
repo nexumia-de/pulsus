@@ -32,3 +32,10 @@
 .pulsus-zone-bar > trough {
   min-width: 56px;
 }
+
+/* The bar that steps a metric page to the period before or after:
+   touch targets of 44 px (phosh-toolkit adaptive rule 10). */
+.pulsus-period-bar > button {
+  min-height: 44px;
+  min-width: 44px;
+}

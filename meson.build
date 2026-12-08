@@ -51,6 +51,7 @@ python.install_sources(
   'pulsus/metric/day.py',
   'pulsus/metric/page.py',
   'pulsus/metric/period.py',
+  'pulsus/metric/span.py',
   'pulsus/metric/view.py',
   subdir: 'pulsus' / 'metric',
 )

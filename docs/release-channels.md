@@ -46,7 +46,7 @@ it. Never real health data.
 |---|---|
 | `today` | – |
 | `steps-month` | `app.show-metric('steps:month')` |
-| `heart-rate` | `app.show-metric('heart-rate')` |
+| `heart-rate` | `app.show-metric('heart-rate:week')` |
 | `sleep` | `app.show-metric('sleep:day')` |
 | `workout` | `app.show-latest-workout` |
 | `summary` | `app.show-summary` |

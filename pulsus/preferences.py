@@ -33,8 +33,8 @@ class PreferencesDialog(Adw.PreferencesDialog):
         highest = store.highest_heart_rate() if store else None
         zones = Adw.PreferencesGroup(
             title="Heart-Rate Zones",
-            description="The zones of a workout are tenths of your maximum "
-                        "heart rate.")
+            description="A workout shows the time in each zone, as a share "
+                        "of your maximum heart rate.")
         self.estimate_row = Adw.SwitchRow(
             title="Estimate From Your Data",
             subtitle="The highest reading Amazfish has stored, single outliers "

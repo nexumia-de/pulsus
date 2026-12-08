@@ -66,8 +66,11 @@ current versions), on 2026-11-04 at the owner's request:
 # Pages
 
 - **Today**: one card per metric with data in the last 5 weeks: value,
-  context line (goal, normal range, times), 7-day sparkline; a card for
-  the last workout. Previous/next day in the header. Showing today, the
+  context line (goal, normal range, times), 7-day sparkline with its
+  first weekday on the left and the day shown ("Today", or its weekday)
+  on the right, so an empty last slot reads as "nothing yet" (#27); a
+  card for the last workout and a Summary card with its own icon. Each
+  card is as tall as its content (no homogeneous flow box, #27). Previous/next day in the header. Showing today, the
   page moves on to the new day after midnight (on the next snapshot,
   when the window comes back to the front, or within a minute while it
   stays open); a day picked with ‹ stays (#32). At the bottom when
@@ -87,9 +90,12 @@ current versions), on 2026-11-04 at the owner's request:
   with the reason and Try Again comes instead
   ([reading safely](amazfish-data.md#reading-safely)); `pulsus/newest.py`
   decides which.
-- **Metric**: Day / Week / Month / Year (Day only where it exists; the
-  year shows 52 weekly averages), headline, trend sentence, chart,
-  numbers, normal range, "How It Is Measured". Week, Month and Year use
+- **Metric**: Day / Week / Month / Year, four 44 px buttons on every
+  page; where there is no day view (PAI) Day stays as an insensitive
+  slot with a tooltip, so Week does not move (#27); the year shows 52
+  weekly averages. Headline, trend sentence, chart with the hint "Tap
+  or click the chart to see a value." (also a click on the desktop,
+  #27), numbers, normal range, "How It Is Measured". Week, Month and Year use
   complete days only: while the day shown is not over they end the day
   before (for sleep: until noon),
   and the caption names the days used ("Average per day, 28 Nov –
@@ -132,7 +138,10 @@ current versions), on 2026-11-04 at the owner's request:
   map ([decision](decisions/route-without-map.md)), a jump of more than
   500 m breaks the line; the heart rate during it (from the minute
   rows); minutes in five heart-rate zones as rows with a bar, limits in
-  percent and bpm, the maximum heart rate named with its source; the
+  percent and bpm, the maximum heart rate named with its source ("Time
+  in each zone, as a share of your maximum heart rate: 168 bpm,
+  estimated from your highest reading. You can set your own in
+  Preferences.", #27); the
   time of each kilometre from the track, pauses included; the watch's
   numbers. A ride (cycling, Indoor and Outdoor Cycling) shows its
   average speed in km/h where kinds on foot show the average pace in

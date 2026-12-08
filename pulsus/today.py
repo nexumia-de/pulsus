@@ -56,7 +56,7 @@ class TodayPage(Adw.NavigationPage):
         toolbar.add_top_bar(self.banner)
 
         self.cards = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE,
-                                 homogeneous=True, max_children_per_line=3,
+                                 homogeneous=False, max_children_per_line=3,
                                  column_spacing=12, row_spacing=12,
                                  valign=Gtk.Align.START)
         self.cards.add_css_class("pulsus-cards")
@@ -69,7 +69,7 @@ class TodayPage(Adw.NavigationPage):
         self.workout_card = Card("Workouts", "pulsus-workout-symbolic")
         self.workout_card.connect("clicked", lambda *_: window.show_workouts())
         self.cards.append(self.workout_card)
-        self.summary_card = Card("Summary", "pulsus-steps-symbolic")
+        self.summary_card = Card("Summary", "pulsus-summary-symbolic")
         self.summary_card.connect("clicked", lambda *_: window.show_summary())
         self.cards.append(self.summary_card)
         for child in list(_children(self.cards)):
@@ -138,6 +138,7 @@ class TodayPage(Adw.NavigationPage):
                 and store.daily_heart_rate_range(since, today))
             card.get_parent().set_visible(visible)
             if visible:
+                card.show_days(self.day, today)
                 getattr(self, "_fill_" + metric.id.replace("-", "_"),
                         self._fill_level)(store, metric, card)
         self._fill_workout(store)

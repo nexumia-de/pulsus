@@ -23,6 +23,7 @@ python.install_sources(
   'pulsus/kinds.py',
   'pulsus/main.py',
   'pulsus/metrics.py',
+  'pulsus/newest.py',
   'pulsus/preferences.py',
   'pulsus/settings.py',
   'pulsus/stats.py',

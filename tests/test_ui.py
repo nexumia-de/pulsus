@@ -276,6 +276,113 @@ def test_a_failed_snapshot_shows_a_banner_with_try_again(app, tmp_path):
     window.destroy()
 
 
+def _sync_now(window, db, at=None):
+    """Amazfish stores a minute (from now, or `at`) and Watch Health takes
+    a snapshot."""
+    import sqlite3
+    import time
+    con = sqlite3.connect(db)
+    con.execute("INSERT INTO mi_band_activity (timestamp, steps, heartrate, raw_kind) "
+                "VALUES (?, 5, 70, 1)", (int(at.timestamp() if at else time.time()),))
+    con.commit()
+    con.close()
+    window.source.refresh()
+    iterate()
+
+
+def test_old_data_banner_shows_the_newest_day_and_a_sync_moves_on(app, tmp_path, monkeypatch):
+    """#26: data three days old. The banner names the newest day and
+    shows it; a sync says so and moves Today back to today."""
+    from datetime import date, datetime, timedelta
+    from pulsus import demo, text
+    db = demo.create(tmp_path / "amazfish.kexi", now=datetime.now() - timedelta(days=3),
+                     days=20)
+    window = new_window(app, db)
+    toasts = []
+    monkeypatch.setattr(window, "toast", toasts.append)
+    today, banner = window.today, window.today.banner
+    newest = window.source.store.last_sample().date()
+    assert newest == date.today() - timedelta(days=3)
+    assert banner.get_revealed()
+    assert banner.get_title() == (f"Newest data from Amazfish: {text.day(newest)}. "
+                                  "Open Amazfish to sync the watch.")
+    assert banner.get_button_label() == f"Show {text.short_day(newest)}"
+    banner.emit("button-clicked")
+    iterate()
+    assert today.day == newest
+    assert today.metric_cards["steps"].value.get_label() != "–"
+    assert banner.get_revealed()            # still old data
+    assert not banner.get_button_label()    # already on that day
+    window._on_changed()                    # a snapshot without new data
+    assert today.day == newest and not toasts
+    _sync_now(window, db)
+    assert toasts == ["New data from Amazfish"]
+    assert today.day == date.today()
+    assert today.title.get_title() == "Today"
+    assert not banner.get_revealed()
+    _sync_now(window, db)                   # fresh data: no toast
+    assert toasts == ["New data from Amazfish"]
+    window.destroy()
+
+
+def test_a_sync_keeps_a_day_picked_after_the_banner(app, tmp_path, monkeypatch):
+    from datetime import datetime, timedelta
+    from pulsus import demo
+    db = demo.create(tmp_path / "amazfish.kexi", now=datetime.now() - timedelta(days=3),
+                     days=20)
+    window = new_window(app, db)
+    toasts = []
+    monkeypatch.setattr(window, "toast", toasts.append)
+    window.today.banner.emit("button-clicked")
+    window.today.previous.emit("clicked")
+    picked = window.today.day
+    assert window.today.banner.get_button_label()   # back to the newest day
+    _sync_now(window, db)
+    assert toasts == ["New data from Amazfish"]
+    assert window.today.day == picked
+    window.destroy()
+
+
+def test_a_sync_in_parts_makes_one_toast(app, tmp_path, monkeypatch):
+    """Amazfish writes a long sync in parts, each a snapshot: the first
+    part (still old) and the rest make one toast, and Today follows."""
+    from datetime import date, datetime, timedelta
+    from pulsus import demo
+    db = demo.create(tmp_path / "amazfish.kexi", now=datetime.now() - timedelta(days=3),
+                     days=20)
+    window = new_window(app, db)
+    shown = []
+    monkeypatch.setattr(window.toasts, "add_toast", shown.append)
+    window.today.banner.emit("button-clicked")
+    _sync_now(window, db, at=datetime.now() - timedelta(days=2))
+    assert window.today.day == date.today() - timedelta(days=2)
+    _sync_now(window, db)
+    assert [toast.get_title() for toast in shown] == ["New data from Amazfish"]
+    assert window.today.day == date.today()
+    window.destroy()
+
+
+def test_no_data_at_all_has_a_banner_without_a_button(app, tmp_path, monkeypatch):
+    import sqlite3
+    from pulsus import demo
+    db = demo.create(tmp_path / "amazfish.kexi", days=20)
+    con = sqlite3.connect(db)
+    con.execute("DELETE FROM mi_band_activity")
+    con.commit()
+    con.close()
+    window = new_window(app, db)
+    toasts = []
+    monkeypatch.setattr(window, "toast", toasts.append)
+    banner = window.today.banner
+    assert banner.get_revealed()
+    assert banner.get_title().startswith("Amazfish has no data from the watch yet.")
+    assert not banner.get_button_label()
+    _sync_now(window, db)
+    assert toasts == ["New data from Amazfish"]
+    assert not banner.get_revealed()
+    window.destroy()
+
+
 def test_try_again_while_amazfish_writes(app, tmp_path, monkeypatch):
     """Try Again during one of Amazfish's commits waits for it instead of
     saying it failed; a copy that never gets a quiet moment shows the

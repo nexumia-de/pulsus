@@ -9,6 +9,8 @@ from pulsus.metric.period import period_view
 # Ranges: id, label, number of days.
 RANGES = (("day", "Day", 1), ("week", "Week", 7), ("month", "Month", 30),
           ("year", "Year", 364))
+# Under every chart, on the phone and the desktop (#27).
+HINT = "Tap or click the chart to see a value."
 
 
 def _label(value, classes=(), **kw):
@@ -38,17 +40,25 @@ class MetricPage(Adw.NavigationPage):
             child=clamp, hscrollbar_policy=Gtk.PolicyType.NEVER))
         self.set_child(toolbar)
 
+        # Four slots on every page, 44 px high (#27): a metric without a
+        # day view keeps Day, insensitive, so Week stays under the thumb.
         ranges = Gtk.Box(halign=Gtk.Align.CENTER, homogeneous=True)
         ranges.add_css_class("linked")
+        ranges.add_css_class("pulsus-ranges")
         self.range_buttons = {}
+        self.no_day = None
         group = None
         for range_name, label, _ in RANGES:
+            button = Gtk.ToggleButton(label=label)
+            ranges.append(button)
             if range_name == "day" and metric.id not in DAY_VIEWS:
+                button.set_sensitive(False)
+                button.set_tooltip_text(f"{metric.title} has no day view")
+                self.no_day = button
                 continue
-            button = Gtk.ToggleButton(label=label, group=group)
+            button.set_group(group)
             group = group or button
             button.connect("toggled", self._on_range, range_name)
-            ranges.append(button)
             self.range_buttons[range_name] = button
         box.append(ranges)
 
@@ -65,7 +75,7 @@ class MetricPage(Adw.NavigationPage):
         frame.add_css_class("card")
         frame.add_css_class("pulsus-chart-card")
         frame.append(self.chart)
-        self.hint = _label("Tap the chart to see a value.", ("caption", "dimmed"))
+        self.hint = _label(HINT, ("caption", "dimmed"))
         frame.append(self.hint)
         box.append(frame)
 
@@ -99,7 +109,7 @@ class MetricPage(Adw.NavigationPage):
         self.trend.set_label(view.trend)
         self.trend.set_visible(bool(view.trend))
         self.chart.set_series(view.series)
-        self.hint.set_label("Tap the chart to see a value." + (
+        self.hint.set_label(HINT + (
             " Line: 7-day average." if view.series.has_average() else ""))
         self.hint.set_visible(view.tappable)
         for row in self._rows:

@@ -157,6 +157,63 @@ def test_today_metrics_and_workouts(app, demo_db, tmp_path):
     window.destroy()
 
 
+def test_design_polish(app, demo_db, tmp_path):
+    """Range slots, card heights, the Summary icon and the sparklines'
+    days (#27)."""
+    from datetime import date, timedelta
+    from pulsus.metric import RANGES
+    from pulsus.metric.page import HINT
+    db = tmp_path / "amazfish.kexi"
+    shutil.copy(demo_db, db)
+    window = new_window(app, db)
+    today = visible(window)
+    assert not today.cards.get_homogeneous()
+    icon = today.summary_card.get_child().get_first_child().get_first_child()
+    assert icon.get_icon_name() == "pulsus-summary-symbolic"
+    steps = today.metric_cards["steps"]
+    first = date.today() - timedelta(days=6)
+    assert (steps.spark_first.get_label(), steps.spark_last.get_label()) == \
+        (f"{first:%a}", "Today")
+    assert steps.spark_days.get_visible()
+    assert not today.workout_card.spark_days.get_visible()
+    today.previous.emit("clicked")
+    iterate()
+    yesterday = date.today() - timedelta(days=1)
+    assert steps.spark_last.get_label() == f"{yesterday:%a}"
+    today.next.emit("clicked")
+    iterate()
+
+    # Four slots on every metric page; PAI's Day is there but off.
+    for metric in METRICS:
+        window.show_metric(metric.id, date.today())
+        iterate()
+        page = visible(window)
+        ranges = page.range_buttons["week"].get_parent()
+        assert ranges.has_css_class("pulsus-ranges")
+        buttons = list(_children(ranges))
+        assert [b.get_label() for b in buttons] == [r[1] for r in RANGES]
+        if metric.id == "pai":
+            assert "day" not in page.range_buttons
+            assert not page.no_day.get_sensitive()
+            assert page.no_day.get_tooltip_text() == "PAI has no day view"
+        else:
+            assert page.no_day is None
+            assert all(b.get_sensitive() for b in buttons)
+        assert page.hint.get_label().startswith(HINT)
+        # The CSS gives every range button the 44 px touch target.
+        assert all(b.measure(Gtk.Orientation.VERTICAL, -1)[0] >= 44 for b in buttons)
+        window.nav.pop()
+        iterate()
+    window.destroy()
+
+
+def _children(widget):
+    child = widget.get_first_child()
+    while child is not None:
+        yield child
+        child = child.get_next_sibling()
+
+
 def test_workout_with_a_track_shows_route_zones_and_kilometres(app, tmp_path):
     from pulsus import demo
     from pulsus.preferences import PreferencesDialog
@@ -170,8 +227,9 @@ def test_workout_with_a_track_shows_route_zones_and_kilometres(app, tmp_path):
     assert page.route is not None and "Route of about" in page.route.summary
     assert page.splits is not None
     highest = window.source.store.highest_heart_rate()
-    assert f"{highest} bpm" in page.zones.get_description()
-    assert "estimate" in page.zones.get_description()
+    assert page.zones.get_description() == (
+        f"Time in each zone, as a share of your maximum heart rate: {highest} bpm, "
+        "estimated from your highest reading. You can set your own in Preferences.")
     window.nav.pop()
 
     # An own maximum heart rate replaces the estimate and is kept.
@@ -183,7 +241,8 @@ def test_workout_with_a_track_shows_route_zones_and_kilometres(app, tmp_path):
     assert settings.Store().load().max_heart_rate == 190
     window.show_workout(latest.id)
     iterate()
-    assert "190 bpm (set in Preferences)" in visible(window).zones.get_description()
+    assert visible(window).zones.get_description().endswith(
+        "maximum heart rate: 190 bpm, set in Preferences.")
     dialog.estimate_row.set_active(True)
     iterate()
     assert settings.Store().load().max_heart_rate == 0

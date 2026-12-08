@@ -38,14 +38,15 @@ carries information alone.
 | Screen | Narrow (≤ 600 sp) | Wide |
 |---|---|---|
 | Today | one column of cards | two or three columns (flow box), clamped to 1100 px |
-| Metric | range buttons, headline, chart 220 px, number rows | clamped to 760 px |
+| Metric | four range buttons, 44 px high, headline, chart 220 px, number rows | clamped to 760 px |
 | Summary | three groups of rows: last 7 days, streak, records | same |
 | Workouts | rows by month | same |
 | Workout | duration, route 240 px, heart-rate chart, zone rows, kilometre rows, numbers | clamped to 760 px |
 | No database | status page with the paths searched and "Look Again" | same |
 
 Every page is pushed onto one `AdwNavigationView`. Own symbolic icons
-for the metrics are in `data/icons/hicolor/symbolic/apps` (drawn for
+for the metrics, the workouts and the Summary (a calendar with lines)
+are in `data/icons/hicolor/symbolic/apps` (drawn for
 Pulsus, AGPL like the app). No logos of Amazfish or the watch maker.
 
 # Review checklist

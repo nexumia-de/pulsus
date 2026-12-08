@@ -110,13 +110,12 @@ class WorkoutPage(Adw.NavigationPage):
         if not readings or not maximum:
             return None
         found, below = zones.time_in_zones(readings, maximum)
-        source = "set in Preferences" if own else \
-            "the highest reading Amazfish has stored, single outliers ignored, " \
-            "an estimate; set your own in Preferences"
+        source = "set in Preferences." if own else \
+            "estimated from your highest reading. You can set your own in Preferences."
         group = Adw.PreferencesGroup(
             title="Heart-Rate Zones",
-            description=f"Minutes in each tenth of your maximum heart rate of "
-                        f"{maximum} bpm ({source}).")
+            description=f"Time in each zone, as a share of your maximum heart "
+                        f"rate: {maximum} bpm, {source}")
         total = len(readings)
         for zone in reversed(found):
             row = _row(f"Zone {zone.number}", text.duration(timedelta(minutes=zone.minutes)),

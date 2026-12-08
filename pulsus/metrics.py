@@ -1,8 +1,10 @@
 """What Pulsus shows: one Metric per card and detail page, with how its
 daily value is made and how it is drawn (docs/visualisation.md). No GTK."""
 from dataclasses import dataclass
+from datetime import timedelta
 
 from pulsus import text
+from pulsus.data.sleep import NIGHT_ENDS
 
 # Kept in the order of the Today page.
 
@@ -30,6 +32,10 @@ class Metric:
     # A readings table for the day view: hrv, spo2, stress, temperature.
     readings: str = ""
     readings_where: str = ""
+    # When a day's value is complete, after that day's midnight: a
+    # calendar day at the next midnight, a night (sleep, keyed by the
+    # morning's date) at noon (stats.last_complete_day, #21).
+    ends: timedelta = timedelta(days=1)
 
     def format(self, value):
         if hasattr(value, "total_seconds"):
@@ -63,7 +69,8 @@ METRICS = (
            "Time asleep in the night's main sleep, from the minutes the watch "
            "marked as asleep. Wake-ups in the night count as awake; "
            "naps before 6 p.m. are left out. Amazfish does not store sleep stages for this "
-           "watch, so Watch Health shows asleep and awake only.", digits=1),
+           "watch, so Watch Health shows asleep and awake only.", digits=1,
+           ends=NIGHT_ENDS),
     Metric("stress", "Stress", "pulsus-stress-symbolic", "",
            "stress", "daily_stress", "dots", "stress",
            "Average of the watch's automatic stress readings (0–100).",

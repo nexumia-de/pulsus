@@ -16,6 +16,9 @@ from pulsus import stats
 # foreground colour.
 ACCENT = "#c6345a"
 ACCENT_DARK = "#ef7b9b"
+# A day still filling up (today) is drawn lighter until it is tapped;
+# its tapped value says "so far" (#21).
+PARTIAL_ALPHA = 0.4
 
 
 def _rgba(spec, alpha=1.0):
@@ -68,6 +71,7 @@ class Series:
     gap: float = None                    # continuous lines break above it
     y_zero: bool = None                  # start the axis at 0 (bars: yes)
     summary: str = ""                    # the text alternative
+    partial: float = None                # x of a slot still filling up (today)
 
 
 class Chart(Gtk.Widget):
@@ -227,6 +231,8 @@ class Chart(Gtk.Widget):
             cx = self._x(x, frame)
             py = y_px(y)
             color = accent if self.selected in (None, x) else _with_alpha(accent, 0.45)
+            if x == self.series.partial and self.selected != x:
+                color = _with_alpha(color, PARTIAL_ALPHA)
             path = Gsk.PathBuilder.new()
             rounded = Gsk.RoundedRect()
             radius = Graphene.Size()
@@ -240,13 +246,14 @@ class Chart(Gtk.Widget):
 
     def _dots(self, snapshot, frame, y_px, accent):
         radius = 2.5 if self.compact else 3.5
-        path = Gsk.PathBuilder.new()
-        for x, y in self.series.points:
-            if y is not None:
-                path.add_circle(_point(self._x(x, frame), y_px(y)), radius)
         alpha = 1.0 if not self.series.average else 0.45
-        snapshot.append_fill(path.to_path(), Gsk.FillRule.WINDING,
-                             _with_alpha(accent, alpha))
+        for partial in (False, True):
+            path = Gsk.PathBuilder.new()
+            for x, y in self.series.points:
+                if y is not None and (x == self.series.partial) == partial:
+                    path.add_circle(_point(self._x(x, frame), y_px(y)), radius)
+            snapshot.append_fill(path.to_path(), Gsk.FillRule.WINDING, _with_alpha(
+                accent, alpha * (PARTIAL_ALPHA if partial else 1.0)))
 
     def _line(self, snapshot, frame, y_px, points, color, width):
         s = self.series

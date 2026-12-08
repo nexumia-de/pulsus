@@ -30,9 +30,15 @@ current versions), on 2026-11-04 at the owner's request:
 2. **Your own normal range**: the 10th to 90th percentile of the 30
    days before the day shown (`stats.baseline`), drawn as a band; not
    shown before 14 days of data, and the page says so.
-3. **Trends in words, without judgement**: last 7 days against the 4
-   weeks before; under 5 % change is "about the same"
-   (`stats.trend_sentence`). No "good" or "bad", no medical advice.
+3. **Trends in words, without judgement**: the last 7 complete days
+   against the 4 weeks before; under 5 % change is "about the same"
+   (`stats.split`, `stats.trend_sentence`, the same rule on every page
+   and in the Summary). No "good" or "bad", no medical advice.
+   A day that has not ended yet is not complete (`stats.last_complete_day`):
+   it holds only part of its steps and would pull averages down every
+   morning (#21). A night (sleep, keyed by the morning's date) is
+   complete at noon, when its [window](amazfish-data.md#sleep) ends
+   (`Metric.ends`).
 4. **Gaps stay gaps**: no line across missing minutes or days; missing
    values are "–" or "No data", never 0.
 5. **Estimates say so**: resting heart rate and sleep are derived by
@@ -60,12 +66,19 @@ current versions), on 2026-11-04 at the owner's request:
   ([reading safely](amazfish-data.md#reading-safely)).
 - **Metric**: Day / Week / Month / Year (Day only where it exists; the
   year shows 52 weekly averages), headline, trend sentence, chart,
-  numbers, normal range, "How It Is Measured". Day views: steps per
+  numbers, normal range, "How It Is Measured". Week, Month and Year use
+  complete days only: while the day shown is not over they end the day
+  before (for sleep: until noon),
+  and the caption names the days used ("Average per day, 28 Nov –
+  4 Dec"). Week and Month keep today as one more, lighter bar (or dot)
+  at the end whose tapped value says "Today, so far: …"; it is in no
+  number, trend or normal range (#21). Day views: steps per
   hour, heart rate as 5-minute averages, sleep as a timeline, single
   readings as dots.
 - **Summary** (`insight.py`, `summary.py`): opened from its card on
   Today or the menu. *Last 7 Days*: steps, sleep, resting heart rate
-  and workouts of the seven complete days up to yesterday against the
+  and workouts of the seven complete days (for sleep, nights: last
+  night from noon on) against the
   four weeks before, in the words of rule 3 ("about the same" under
   5 %, "more/fewer", "higher/lower", never good or bad; no comparison
   before 14 earlier days). *Step Goal Streak*: days in a row at the

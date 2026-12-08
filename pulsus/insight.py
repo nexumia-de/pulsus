@@ -125,15 +125,6 @@ def _kind_records(name, workouts):
     return found
 
 
-def _split(daily, today):
-    recent = [v for d, v in daily.items()
-              if today - timedelta(days=RECENT_DAYS) < d <= today]
-    earlier = [v for d, v in daily.items()
-               if today - timedelta(days=RECENT_DAYS + EARLIER_DAYS) < d
-               <= today - timedelta(days=RECENT_DAYS)]
-    return recent, earlier
-
-
 def _against(recent, earlier, more="higher", less="lower"):
     """'9 % higher than in the 4 weeks before', or '' without enough
     earlier days."""
@@ -155,19 +146,20 @@ class Line:
     note: str = ""
 
 
-def week(steps, sleep_hours, resting, workouts, today):
+def week(steps, sleep_hours, resting, workouts, today, last_night=None):
     """The seven days up to `today`, one Line per measure that has data:
     `steps`, `sleep_hours`, `resting` are date -> number. Callers pass
     the last complete day, so a day that has just begun does not pull
-    the averages down."""
+    the averages down, and as `last_night` the last complete night
+    (over at noon, so it can be `today` + 1); default `today`."""
     lines = []
-    for title, daily, show, per, words in (
-            ("Steps", steps, text.number, "A day on average", ("more", "fewer")),
-            ("Sleep", sleep_hours, text.duration_hours, "A night on average",
-             ("more", "less")),
-            ("Resting Heart Rate", resting, lambda v: f"{text.number(v)} bpm",
+    for title, daily, last, show, per, words in (
+            ("Steps", steps, today, text.number, "A day on average", ("more", "fewer")),
+            ("Sleep", sleep_hours, last_night or today, text.duration_hours,
+             "A night on average", ("more", "less")),
+            ("Resting Heart Rate", resting, today, lambda v: f"{text.number(v)} bpm",
              "On average", ("higher", "lower"))):
-        recent, earlier = _split(daily, today)
+        recent, earlier = stats.split(daily, last, RECENT_DAYS, EARLIER_DAYS)
         if not recent:
             continue
         note = _against(recent, earlier, *words)

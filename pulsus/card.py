@@ -7,6 +7,13 @@ from gi.repository import Gtk
 
 from pulsus.charts import Chart
 
+# A card's natural width: wider than any column, so that Today's flow box
+# gives every column the same share of the width and measures each card's
+# height at the width it really gets (#58). GtkFlowBox measures a line's
+# height at the items' natural width and adds the rest only when it
+# allocates; the number of columns comes from Today's breakpoint instead.
+FILL_WIDTH = 10_000
+
 
 def _label(value, classes=(), **kw):
     kw.setdefault("xalign", 0)
@@ -16,11 +23,23 @@ def _label(value, classes=(), **kw):
     return label
 
 
+class _FillLayout(Gtk.BinLayout):
+    """The button's own layout, asking for FILL_WIDTH as natural width."""
+
+    def do_measure(self, widget, orientation, for_size):
+        minimum, natural, minimum_baseline, natural_baseline = \
+            Gtk.BinLayout.do_measure(self, widget, orientation, for_size)
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            # Baselines are vertical only.
+            return minimum, max(natural, FILL_WIDTH), -1, -1
+        return minimum, natural, minimum_baseline, natural_baseline
+
+
 class Card(Gtk.Button):
     """A tappable card: icon and title, value and unit, context, sparkline."""
 
     def __init__(self, title, icon):
-        super().__init__()
+        super().__init__(layout_manager=_FillLayout())
         self.add_css_class("card")
         self.add_css_class("pulsus-card")
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -36,9 +55,7 @@ class Card(Gtk.Button):
         value_box.append(self.value)
         value_box.append(self.unit)
         box.append(value_box)
-        # A short natural width, so the flow box puts cards side by side.
-        self.context = _label("", ("dimmed",), wrap=True, max_width_chars=30,
-                              width_chars=20)
+        self.context = _label("", ("dimmed",), wrap=True, width_chars=20)
         box.append(self.context)
         self.progress = Gtk.ProgressBar(visible=False)
         box.append(self.progress)

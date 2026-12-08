@@ -14,6 +14,10 @@ from pulsus.metric.view import scale
 from pulsus.metrics import METRICS
 from pulsus.newest import Newest
 
+# Two cards side by side as wide as one on a 360 px phone, so also a
+# phone in landscape (720 px).
+TWO_COLUMNS = "min-width: 700sp"
+
 
 def spark_series(daily, day, style, metric):
     span = [day - timedelta(days=6 - n) for n in range(7)]
@@ -55,8 +59,11 @@ class TodayPage(Adw.NavigationPage):
         self.banner = self.newest.banner
         toolbar.add_top_bar(self.banner)
 
+        # One column on a phone, two side by side from TWO_COLUMNS (a
+        # breakpoint, not the cards' natural width, decides: #58).
         self.cards = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE,
-                                 homogeneous=False, max_children_per_line=3,
+                                 homogeneous=False, min_children_per_line=1,
+                                 max_children_per_line=1,
                                  column_spacing=12, row_spacing=12,
                                  valign=Gtk.Align.START)
         self.cards.add_css_class("pulsus-cards")
@@ -72,8 +79,12 @@ class TodayPage(Adw.NavigationPage):
         self.summary_card = Card("Summary", "pulsus-summary-symbolic")
         self.summary_card.connect("clicked", lambda *_: window.show_summary())
         self.cards.append(self.summary_card)
+        # Equal minimum widths, so the flow box gives both columns the same
+        # width with large text too (cards' minimums differ there, #58).
+        self._card_widths = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
         for child in list(_children(self.cards)):
             child.set_focusable(False)
+            self._card_widths.add_widget(child.get_child())
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18,
                       margin_top=12, margin_bottom=24, margin_start=12, margin_end=12)
@@ -81,8 +92,16 @@ class TodayPage(Adw.NavigationPage):
         self.status = self.newest.status
         box.append(self.status)
         clamp = Adw.Clamp(maximum_size=1100, child=box)
-        toolbar.set_content(Gtk.ScrolledWindow(
-            child=clamp, hscrollbar_policy=Gtk.PolicyType.NEVER))
+        # Breakpoints need a minimum size; the window's is 360×294.
+        content = Adw.BreakpointBin(width_request=360, height_request=150,
+                                    child=Gtk.ScrolledWindow(
+                                        child=clamp,
+                                        hscrollbar_policy=Gtk.PolicyType.NEVER))
+        two = Adw.Breakpoint.new(Adw.BreakpointCondition.parse(TWO_COLUMNS))
+        two.add_setters([self.cards, self.cards],
+                        ["min-children-per-line", "max-children-per-line"], [2, 2])
+        content.add_breakpoint(two)
+        toolbar.set_content(content)
         self.set_child(toolbar)
         self.refresh()
 

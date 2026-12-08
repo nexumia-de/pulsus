@@ -207,6 +207,42 @@ def test_design_polish(app, demo_db, tmp_path):
     window.destroy()
 
 
+@pytest.mark.parametrize("width, columns, text", [(360, 1, 1), (600, 1, 1), (720, 2, 1),
+                                                  (1000, 2, 1), (1000, 1, 1.5), (1100, 2, 1.5)])
+def test_today_cards_fit_their_text_at_every_width(app, demo_db, tmp_path, request, width,
+                                                   columns, text):
+    """One column on a phone, two from a phone in landscape on, and no card
+    taller than its content (#58: at 600–850 px a card kept the height of
+    its text wrapped at its natural width). With large text the breakpoint
+    moves with it (sp) and the columns stay equal although the cards'
+    minimum widths differ."""
+    from pulsus.window import Window
+    db = tmp_path / "amazfish.kexi"
+    shutil.copy(demo_db, db)
+    gtk_settings = Gtk.Settings.get_default()
+    dpi = gtk_settings.get_property("gtk-xft-dpi")
+    request.addfinalizer(lambda: gtk_settings.set_property("gtk-xft-dpi", dpi))
+    gtk_settings.set_property("gtk-xft-dpi", int(96 * 1024 * text))
+    window = Window(app, source.Source(db, watch=False), settings.Store())
+    window.set_default_size(width, 700)
+    window.present()
+    iterate()
+    today = visible(window)
+    rows = {}
+    for child in _children(today.cards):
+        if child.get_visible():
+            top = child.compute_bounds(today.cards)[1].get_y()
+            rows.setdefault(round(top), []).append(child)
+    assert max(len(row) for row in rows.values()) == columns
+    for row in rows.values():
+        widths = {child.get_width() for child in row}
+        assert max(widths) - min(widths) <= 1
+        content = max(child.measure(Gtk.Orientation.VERTICAL, child.get_width())[1]
+                      for child in row)
+        assert row[0].get_height() == content, [c.get_child().title for c in row]
+    window.destroy()
+
+
 def _children(widget):
     child = widget.get_first_child()
     while child is not None:

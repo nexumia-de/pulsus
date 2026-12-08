@@ -278,7 +278,8 @@ class TodayPage(Adw.NavigationPage):
         last = min(self.day, date.today() - timedelta(days=1))
         steps = store.daily_steps(last - timedelta(days=35), last)
         lines = insight.week(steps, {}, {}, [], last)
-        note = f"Last 7 days: {lines[0].value} steps. {lines[0].note}" if lines else ""
+        note = (f"Last 7 days: {lines[0].value} steps a day{lines[0].tail}."
+                if lines else "")
         self.summary_card.show(
             str(current), "day streak" if current == 1 else "days streak",
             f"At your goal of {text.number(goal)} steps. {note}".strip())

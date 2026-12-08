@@ -127,6 +127,15 @@ def test_today_metrics_and_workouts(app, demo_db, tmp_path):
     assert isinstance(summary, SummaryPage)
     titles = [g.get_title() for g in summary.groups]
     assert titles == ["Last 7 Days", "Step Goal Streak", "Records"]
+    # Most Steps in a Day opens that day's steps; back is the Summary (#25).
+    most = next(r for r in summary.records if r.metric == "steps")
+    summary.record_rows[most.title].emit("activated")
+    iterate()
+    steps_day = visible(window)
+    assert isinstance(steps_day, MetricPage)
+    assert (steps_day.metric.id, steps_day.day, steps_day.range_id) == \
+        ("steps", most.when, "day")
+    assert window.nav.get_previous_page(steps_day) is summary
     window.nav.pop_to_page(today)
     app.activate_action("show-summary")
     iterate()

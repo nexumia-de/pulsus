@@ -69,7 +69,8 @@ METRICS = (
            "30 lowest one-minute values, on days with at least 30 readings "
            "while asleep; other days stay empty. The watch's own resting heart "
            "rate is not stored by Amazfish.", baseline=True, span=20),
-    Metric("sleep", "Sleep", "pulsus-sleep-symbolic", "h",
+    # No unit: format() writes "8 h 16 min" with its own units (#25).
+    Metric("sleep", "Sleep", "pulsus-sleep-symbolic", "",
            "mi_band_activity", "daily_sleep", "bars", "sleep",
            "Time asleep in the night's main sleep, from the minutes the watch "
            "marked as asleep. Wake-ups in the night count as awake; "

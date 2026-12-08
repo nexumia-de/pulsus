@@ -136,7 +136,7 @@ def test_week_compares_with_the_four_weeks_before_without_judging():
     assert lines["Sleep"].note == \
         "A night on average, about the same as in the 4 weeks before."
     assert lines["Resting Heart Rate"].note == "On average over 5 days."
-    assert lines["Workouts"].value == "2 · 1 h"
+    assert lines["Workouts"].value == "2 workouts, 1 h"
     assert lines["Workouts"].note == "0.5 a week in the 4 weeks before."
     for line in lines.values():
         assert not any(word in line.note.lower() for word in ("good", "bad", "should"))

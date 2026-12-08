@@ -37,4 +37,5 @@ def scale(metric):
 
 
 def with_unit(metric, value):
+    """'7,512 steps', '52 bpm'; sleep's '8 h 16 min' has its units already."""
     return f"{metric.format(value)} {metric.unit}".strip()

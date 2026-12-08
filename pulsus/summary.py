@@ -25,10 +25,6 @@ def gather(store, step_goal, now=None):
             insight.records(steps, workouts))
 
 
-def days(count):
-    return f"{count} day" if count == 1 else f"{count} days"
-
-
 class SummaryPage(Adw.NavigationPage):
     def __init__(self, window):
         super().__init__(title="Summary", tag="summary")
@@ -39,6 +35,7 @@ class SummaryPage(Adw.NavigationPage):
         toolbar.set_content(self.page)
         self.set_child(toolbar)
         self.groups = []
+        self.records, self.record_rows = [], {}
         self.refresh()
 
     def _group(self, title, description=""):
@@ -54,6 +51,12 @@ class SummaryPage(Adw.NavigationPage):
         row.add_suffix(Gtk.Label(label=value, css_classes=["numeric"]))
         return row
 
+    @staticmethod
+    def _opens(row, show):
+        row.set_activatable(True)
+        row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
+        row.connect("activated", lambda _row: show())
+
     def refresh(self):
         for group in self.groups:
             self.page.remove(group)
@@ -62,7 +65,8 @@ class SummaryPage(Adw.NavigationPage):
         if store is None:
             return
         goal = self.window.settings.step_goal
-        lines, streak, records = gather(store, goal)
+        lines, streak, self.records = gather(store, goal)
+        self.record_rows = {}
 
         group = self._group("Last 7 Days",
                             "The last 7 complete days, against the 4 weeks before.")
@@ -74,21 +78,23 @@ class SummaryPage(Adw.NavigationPage):
 
         group = self._group("Step Goal Streak",
                             f"Days in a row with {text.number(goal)} steps or more.")
-        group.add(self._row("Current Streak", days(streak.current),
+        group.add(self._row("Current Streak", insight.days(streak.current),
                             "Today counts once the goal is reached."))
         group.add(self._row(
-            "Longest Streak", days(streak.longest),
+            "Longest Streak", insight.days(streak.longest),
             f"Until {text.day(streak.longest_end)}." if streak.longest_end else ""))
 
-        if records:
+        if self.records:
             group = self._group("Records", "Your own bests in what Amazfish has stored.")
-            for record in records:
+            for record in self.records:
                 when = text.day(record.when)
                 row = self._row(record.title, record.value,
                                 f"{record.kind}, {when}" if record.kind else when)
                 if record.workout_id is not None:
-                    row.set_activatable(True)
-                    row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
-                    row.connect("activated", lambda r, wid=record.workout_id:
-                                self.window.show_workout(wid))
+                    self._opens(row, lambda wid=record.workout_id:
+                                         self.window.show_workout(wid))
+                elif record.metric:
+                    self._opens(row, lambda r=record: self.window.show_metric(
+                        r.metric, r.when, "day", on_top=True))
                 group.add(row)
+                self.record_rows[record.title] = row

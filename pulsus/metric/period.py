@@ -2,9 +2,10 @@
 averages), with the trend sentence and the normal range. No widgets.
 
 Numbers and the trend use complete days only: while the day shown is
-today, they stop at yesterday, and today's value so far is an extra,
-lighter bar at the end of the week and month charts (#21)."""
-from datetime import timedelta
+not over (a night: until noon, `Metric.ends`), they stop the day before,
+and its value so far is an extra, lighter bar at the end of the week and
+month charts (#21)."""
+from datetime import datetime, timedelta
 from statistics import fmean
 
 from pulsus import stats, text
@@ -33,9 +34,10 @@ def _year_series(metric, daily, first, days, goal):
                   goal=goal)
 
 
-def _day_series(metric, daily, first, last, days, goal, so_far, today):
-    """One slot per day from `first` to `last`, then today's value so far
-    (`so_far`: (date, value) or None) in a lighter extra slot."""
+def _day_series(metric, daily, first, day, days, goal, so_far, today):
+    """One slot per day for the `days` days from `first`, then today's
+    value so far (`so_far`: (date, value) or None) in a lighter extra
+    slot. The normal range is that of the days before `day`."""
     span = [first + timedelta(days=n) for n in range(days)]
     points = [(n, daily.get(d)) for n, d in enumerate(span)]
     partial = None
@@ -57,15 +59,17 @@ def _day_series(metric, daily, first, last, days, goal, so_far, today):
         mean = stats.rolling_mean(daily, span)
         series.average = [(n, mean.get(d)) for n, d in enumerate(span)]
     if metric.baseline:
-        series.band = stats.baseline(daily, last + timedelta(days=1))
+        series.band = stats.baseline(daily, day)
     return series
 
 
-def period_view(store, metric, day, days, step_goal, today=None):
-    """The `days` complete days up to `day` (up to yesterday while `day`
-    is today); more than a month shows weeks."""
+def period_view(store, metric, day, days, step_goal, now=None):
+    """The `days` complete days up to `day` (up to the day before while
+    `day` is not over at `now`); more than a month shows weeks."""
+    now = now or datetime.now()
+    today = now.date()
     goal = goal_of(metric, step_goal)
-    last = stats.last_complete_day(day, today)
+    last = stats.last_complete_day(day, now, metric.ends)
     first = last - timedelta(days=days - 1)
     since = min(first, last - timedelta(days=stats.BASELINE_DAYS + 7 * 4))
     daily = daily_values(store, metric, since, day)
@@ -75,7 +79,7 @@ def period_view(store, metric, day, days, step_goal, today=None):
     if year:
         series = _year_series(metric, daily, first, days, goal)
     else:
-        series = _day_series(metric, daily, first, last, days, goal, so_far, today)
+        series = _day_series(metric, daily, first, day, days, goal, so_far, today)
     values = [v for x, v in series.points if v is not None and x != series.partial]
     slots = len(series.points) - (series.partial is not None)
     period = f"{text.short_day(first)} – {text.short_day(last)}"
@@ -106,7 +110,7 @@ def period_view(store, metric, day, days, step_goal, today=None):
         reached = sum(1 for v in values if v >= step_goal)
         rows.append(("Goal reached", f"{reached} of {len(values)} days"))
     if metric.baseline:
-        band = stats.baseline(daily, last + timedelta(days=1))
+        band = stats.baseline(daily, day)
         rows.append(("Your normal range",
                      f"{metric.format(band[0])}–{with_unit(metric, band[1])}"
                      if band else "after 14 days of data"))

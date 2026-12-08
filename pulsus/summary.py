@@ -1,15 +1,17 @@
 """The Summary page: the last seven days in words, the step-goal streak
 and the user's records (docs/visualisation.md#pages)."""
-from datetime import date, timedelta
+from datetime import datetime, timedelta
 
 from gi.repository import Adw, GLib, Gtk
 
 from pulsus import insight, stats, text
+from pulsus.metrics import BY_ID
 
 
-def gather(store, step_goal, today=None):
+def gather(store, step_goal, now=None):
     """(week lines, streaks, records) from the store."""
-    today = today or date.today()
+    now = now or datetime.now()
+    today = now.date()
     first = store.first_day() or today
     steps = store.daily_steps(first, today)
     since = today - timedelta(days=insight.RECENT_DAYS + insight.EARLIER_DAYS + 1)
@@ -17,7 +19,8 @@ def gather(store, step_goal, today=None):
     resting = store.daily_resting_heart_rate(since, today)
     workouts = store.workouts()
     return (insight.week(steps, sleep, resting, workouts,
-                         stats.last_complete_day(today, today)),
+                         stats.last_complete_day(today, now),
+                         stats.last_complete_day(today, now, BY_ID["sleep"].ends)),
             insight.streaks(steps, step_goal, today),
             insight.records(steps, workouts))
 
@@ -62,7 +65,7 @@ class SummaryPage(Adw.NavigationPage):
         lines, streak, records = gather(store, goal)
 
         group = self._group("Last 7 Days",
-                            "The 7 days up to yesterday, against the 4 weeks before.")
+                            "The last 7 complete days, against the 4 weeks before.")
         for line in lines:
             group.add(self._row(line.title, line.value, line.note))
         if not lines:

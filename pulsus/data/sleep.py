@@ -6,6 +6,9 @@ from pulsus.data.records import Sleep
 
 # One night runs from noon to noon and belongs to the morning's date.
 NIGHT_START = time(12, 0)
+# So a night is over at noon of its morning: this long after that day's
+# midnight (stats.last_complete_day).
+NIGHT_ENDS = timedelta(hours=NIGHT_START.hour, minutes=NIGHT_START.minute)
 # Other sleeps join the night only from this evening hour on, so
 # afternoon naps stay out.
 EVENING = time(18, 0)

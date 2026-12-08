@@ -6,7 +6,7 @@ not with population norms; say nothing until there is enough data; call
 a small change "about the same".
 """
 import math
-from datetime import date, timedelta
+from datetime import datetime, time, timedelta
 from statistics import fmean, quantiles
 
 # Days of data the normal range needs, and how far back it looks.
@@ -61,12 +61,15 @@ def compare(recent, earlier):
     return fmean(recent) / before - 1
 
 
-def last_complete_day(day, today=None):
-    """`day` once it is over, else the day before. A day that has just
-    begun holds only a part of its steps, so averages and trends stop
-    the day before it (#21)."""
-    today = today or date.today()
-    return day if day < today else day - timedelta(days=1)
+def last_complete_day(day, now=None, ends=timedelta(days=1)):
+    """`day` once it is over at `now`, else the day before. A day is over
+    `ends` after its midnight: a calendar day at the next midnight, a
+    night (the morning's date) at noon. A day that has just begun holds
+    only a part of its steps, so averages and trends stop the day before
+    it (#21)."""
+    now = now or datetime.now()
+    over = datetime.combine(day, time()) + ends <= now
+    return day if over else day - timedelta(days=1)
 
 
 def split(daily, last, recent_days=7, earlier_days=28):

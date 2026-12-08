@@ -5,11 +5,11 @@ is a band, the value under the finger is written out, and every chart
 has a text alternative for screen readers.
 """
 from dataclasses import dataclass, field
-from itertools import pairwise
 
 from gi.repository import Adw, Gdk, Graphene, Gsk, Gtk, Pango
 
 from pulsus import stats
+from pulsus.axes import label_stride, y_range
 
 # The data colour: Pulsus's accent (style.css), lighter in dark mode so
 # marks keep 3:1 against the card (docs/design.md). Data colours may be
@@ -24,9 +24,6 @@ PARTIAL_ALPHA = 0.4
 # from them, is a thinner, lighter line behind them (#24).
 AVERAGE_ALPHA = 0.7
 AVERAGE_WIDTH = 1.5
-# Least room between two x-axis labels; closer, only every second (or
-# third, ...) label is written (#24).
-LABEL_GAP = 12
 
 
 def _rgba(spec, alpha=1.0):
@@ -52,37 +49,6 @@ def _rect(x, y, w, h):
     r = Graphene.Rect()
     r.init(x, y, w, h)
     return r
-
-
-def y_range(values, zero, span=0, top=None):
-    """The (low, high) the y axis must cover. Levels get a margin and at
-    least `span`, centred on the data and kept within 0..`top`, so a
-    change of 1 % does not fill the chart (#24); bars start at 0."""
-    low = 0 if zero else min(values)
-    high = max(values, default=0)
-    if zero:
-        return low, max(high, low + span)
-    pad = (high - low) * 0.1 or 1
-    low, high = low - pad, high + pad
-    if high - low < span:
-        middle = (low + high) / 2
-        low, high = middle - span / 2, middle + span / 2
-    ceiling = None if top is None else max(top, max(values))
-    if ceiling is not None and high > ceiling:
-        low, high = low - (high - ceiling), ceiling
-    if low < 0:
-        low, high = 0, high - low
-    return low, high
-
-
-def label_stride(placed):
-    """Write every n-th x label: the smallest n that leaves LABEL_GAP
-    between neighbours. placed: (left, width) per label, left to right."""
-    for stride in range(1, len(placed) + 1):
-        kept = placed[::stride]
-        if all(b[0] - (a[0] + a[1]) >= LABEL_GAP for a, b in pairwise(kept)):
-            return stride
-    return max(1, len(placed))
 
 
 @dataclass

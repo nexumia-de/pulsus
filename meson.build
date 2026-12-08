@@ -15,6 +15,7 @@ pythondir = python.get_install_dir()
 python.install_sources(
   'pulsus/__init__.py',
   'pulsus/__main__.py',
+  'pulsus/axes.py',
   'pulsus/card.py',
   'pulsus/charts.py',
   'pulsus/demo.py',

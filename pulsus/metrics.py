@@ -37,7 +37,7 @@ class Metric:
     # morning's date) at noon (stats.last_complete_day, #21).
     ends: timedelta = timedelta(days=1)
     # The chart's y axis (#24): at least this span, so a small change
-    # looks small, and never above `top` (charts.y_range).
+    # looks small, and never above `top` (axes.y_range).
     span: float = 0
     top: float = None
 

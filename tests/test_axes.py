@@ -10,7 +10,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
 from pulsus import stats  # noqa: E402
-from pulsus.charts import label_stride, y_range  # noqa: E402
+from pulsus.axes import label_stride, y_range  # noqa: E402
 from pulsus.metric.period import period_view  # noqa: E402
 from pulsus.metric.view import scale  # noqa: E402
 from pulsus.metrics import BY_ID, METRICS  # noqa: E402

@@ -138,12 +138,15 @@ class Window(Adw.ApplicationWindow):
     def _day(self):
         return self.today.day if self.today is not None else date.today()
 
-    def show_metric(self, metric_id, day=None, range_id="week"):
+    def show_metric(self, metric_id, day=None, range_id=None):
+        """Without `range_id` the page opens on the range it last showed
+        (#22)."""
         if not self.source.found or metric_id not in BY_ID:
             return
         from pulsus.metric import MetricPage
         self.nav.pop_to_page(self.today)
-        self.nav.push(MetricPage(self, BY_ID[metric_id], day or self._day(), range_id))
+        self.nav.push(MetricPage(self, BY_ID[metric_id], day or self._day(),
+                                 range_id or self.settings.ranges.get(metric_id)))
 
     def show_workouts(self):
         if not self.source.found:

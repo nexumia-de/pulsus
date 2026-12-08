@@ -43,8 +43,9 @@ class Application(Adw.Application):
             action.connect("activate", callback)
             self.add_action(action)
         # show-metric('steps'), show-metric('sleep:day'), show-metric(
-        # 'heart-rate:month'): opens a metric page, also over D-Bus for the
-        # screenshots (release.toml).
+        # 'heart-rate:month'): opens a metric page (without a range on the
+        # one it last showed), also over D-Bus for the screenshots
+        # (release.toml).
         action = Gio.SimpleAction.new("show-metric", GLib.VariantType("s"))
         action.connect("activate", self._on_show_metric)
         self.add_action(action)
@@ -93,7 +94,7 @@ class Application(Adw.Application):
     def _on_show_metric(self, action, value):
         if self._window():
             metric, _, range_id = value.unpack().partition(":")
-            self._window().show_metric(metric, range_id=range_id or "week")
+            self._window().show_metric(metric, range_id=range_id or None)
 
     def _on_show_workouts(self, *_):
         if self._window():

@@ -62,6 +62,16 @@ def short_day(value):
     return f"{value.day} {value:%b}"
 
 
+def period(first, last, today=None):
+    """'29 Nov – 5 Dec'; with the year when it is not this year:
+    '1 Dec – 7 Dec 2025', '29 Dec 2025 – 4 Jan 2026'."""
+    today = today or date.today()
+    if first.year != last.year:
+        return f"{short_day(first)} {first.year} – {short_day(last)} {last.year}"
+    end = short_day(last) if last.year == today.year else f"{short_day(last)} {last.year}"
+    return f"{short_day(first)} – {end}"
+
+
 def ago(moment, now):
     """How long ago, for 'last synced': 'just now', '25 min ago',
     '3 h ago', 'Yesterday 21:40', '2 Nov 21:40'."""

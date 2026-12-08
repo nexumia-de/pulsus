@@ -56,7 +56,9 @@ current versions), on 2026-11-04 at the owner's request:
 
 - **Today**: one card per metric with data in the last 5 weeks: value,
   context line (goal, normal range, times), 7-day sparkline; a card for
-  the last workout. Previous/next day in the header. Showing today, the
+  the last workout. The header's linked ‹ | Today | › group steps a
+  day back or forward and jumps back to today (insensitive while today
+  is shown); grouped, the ‹ does not read as Back (#22). Showing today, the
   page moves on to the new day after midnight (on the next snapshot,
   when the window comes back to the front, or within a minute while it
   stays open); a day picked with ‹ stays (#32). At the bottom when
@@ -74,7 +76,18 @@ current versions), on 2026-11-04 at the owner's request:
   at the end whose tapped value says "Today, so far: …"; it is in no
   number, trend or normal range (#21). Day views: steps per
   hour, heart rate as 5-minute averages, sleep as a timeline, single
-  readings as dots.
+  readings as dots. A bottom bar `‹  29 Nov – 5 Dec  ›` steps one
+  period of the chosen range (`metric/span.py`): ‹ shows the days just
+  before the ones shown, so periods never overlap, › comes back and
+  ends on the newest period; the label names the days the numbers use
+  (the year when it is not this year) and jumps back to the newest
+  period. › and the label are insensitive at the newest period, ‹ once
+  the period before would end before the first day Amazfish stored.
+  Taps only, so swipes stay with the navigation view (rule 8). An
+  earlier period's trend names its days ("7 days to 27 Nov: …").
+  Sleep, Steps and Resting Heart Rate open on Day for the day Today
+  shows (what their card shows), the others on Week; after that each
+  page opens on the range it last showed (`Settings.ranges`) (#22).
 - **Summary** (`insight.py`, `summary.py`): opened from its card on
   Today or the menu. *Last 7 Days*: steps, sleep, resting heart rate
   and workouts of the seven complete days (for sleep, nights: last

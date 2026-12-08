@@ -1,5 +1,9 @@
 """The view of a week, a month (one value per day) or a year (52 weekly
-averages), with the trend sentence and the normal range. No widgets."""
+averages), with the trend sentence and the normal range. No widgets.
+
+Numbers and the trend use complete days only: while the day shown is
+today, they stop at yesterday, and today's value so far is an extra,
+lighter bar at the end of the week and month charts (#21)."""
 from datetime import timedelta
 from statistics import fmean
 
@@ -29,40 +33,60 @@ def _year_series(metric, daily, first, days, goal):
                   goal=goal)
 
 
-def _day_series(metric, daily, first, day, days, goal):
+def _day_series(metric, daily, first, last, days, goal, so_far, today):
+    """One slot per day from `first` to `last`, then today's value so far
+    (`so_far`: (date, value) or None) in a lighter extra slot."""
     span = [first + timedelta(days=n) for n in range(days)]
-    series = Series([(n, daily.get(d)) for n, d in enumerate(span)], metric.style,
-                    0, days - 1, y_format=lambda v: axis(metric, v),
-                    describe=lambda x, y: f"{text.day(span[x])}: {metric.format(y)}",
-                    x_labels=[(n, text.short_day(first + timedelta(days=n)))
-                              for n in range(0, days, 1 if days <= 7 else 7)],
-                    goal=goal)
+    points = [(n, daily.get(d)) for n, d in enumerate(span)]
+    partial = None
+    if so_far is not None:
+        partial = len(span)
+        span.append(so_far[0])
+        points.append((partial, so_far[1]))
+
+    def describe(x, y):
+        when = text.day(span[x], today) + (", so far" if x == partial else "")
+        return f"{when}: {metric.format(y)}"
+
+    series = Series(points, metric.style, 0, len(span) - 1,
+                    y_format=lambda v: axis(metric, v), describe=describe,
+                    x_labels=[(n, text.short_day(span[n]))
+                              for n in range(0, len(span), 1 if days <= 7 else 7)],
+                    goal=goal, partial=partial)
     if metric.style == "dots":
         mean = stats.rolling_mean(daily, span)
         series.average = [(n, mean.get(d)) for n, d in enumerate(span)]
     if metric.baseline:
-        series.band = stats.baseline(daily, day)
+        series.band = stats.baseline(daily, last + timedelta(days=1))
     return series
 
 
-def period_view(store, metric, day, days, step_goal):
-    """The `days` days up to `day`; more than a month shows weeks."""
+def period_view(store, metric, day, days, step_goal, today=None):
+    """The `days` complete days up to `day` (up to yesterday while `day`
+    is today); more than a month shows weeks."""
     goal = goal_of(metric, step_goal)
-    first = day - timedelta(days=days - 1)
-    since = min(first, day - timedelta(days=stats.BASELINE_DAYS + 7 * 4))
+    last = stats.last_complete_day(day, today)
+    first = last - timedelta(days=days - 1)
+    since = min(first, last - timedelta(days=stats.BASELINE_DAYS + 7 * 4))
     daily = daily_values(store, metric, since, day)
+    # Today's value so far stays out of every number.
+    so_far = (day, daily.pop(day)) if last < day and day in daily else None
     year = days > 31
     if year:
         series = _year_series(metric, daily, first, days, goal)
     else:
-        series = _day_series(metric, daily, first, day, days, goal)
-    values = [v for _, v in series.points if v is not None]
-    period = f"{text.short_day(first)} – {text.short_day(day)}"
+        series = _day_series(metric, daily, first, last, days, goal, so_far, today)
+    values = [v for x, v in series.points if v is not None and x != series.partial]
+    slots = len(series.points) - (series.partial is not None)
+    period = f"{text.short_day(first)} – {text.short_day(last)}"
+    today_text = ""
+    if series.partial is not None:
+        today_text = f" Today so far: {with_unit(metric, so_far[1])}."
     if not values:
-        series.summary = f"{metric.title}: no data for {period}."
+        series.summary = f"{metric.title}: no data for {period}.{today_text}"
         return View(series, "No Data",
                     f"Amazfish has stored no {metric.what} for {period}.",
-                    tappable=False)
+                    tappable=series.partial is not None)
     average = fmean(values)
     if metric.id == "pai":
         what = "Average 7-day total"
@@ -73,19 +97,18 @@ def period_view(store, metric, day, days, step_goal):
     per = " a day" if metric.style == "bars" and metric.id != "pai" else ""
     series.summary = (f"{metric.title}, {period}: average {with_unit(metric, average)}"
                       f"{per}, lowest {metric.format(min(values))}, highest "
-                      f"{metric.format(max(values))}.")
+                      f"{metric.format(max(values))}.{today_text}")
     rows = [("Average", with_unit(metric, average)),
             ("Lowest", with_unit(metric, min(values))),
             ("Highest", with_unit(metric, max(values))),
-            (f"{'Weeks' if year else 'Days'} with data",
-             f"{len(values)} of {len(series.points)}")]
+            (f"{'Weeks' if year else 'Days'} with data", f"{len(values)} of {slots}")]
     if metric.id == "steps" and not year:
         reached = sum(1 for v in values if v >= step_goal)
         rows.append(("Goal reached", f"{reached} of {len(values)} days"))
     if metric.baseline:
-        band = stats.baseline(daily, day)
+        band = stats.baseline(daily, last + timedelta(days=1))
         rows.append(("Your normal range",
                      f"{metric.format(band[0])}–{with_unit(metric, band[1])}"
                      if band else "after 14 days of data"))
-    trend = "" if year else stats.trend_sentence(daily, day, metric.what) or ""
+    trend = "" if year else stats.trend_sentence(daily, last, metric.what) or ""
     return View(series, with_unit(metric, average), f"{what}, {period}", trend, rows)

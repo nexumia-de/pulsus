@@ -125,15 +125,6 @@ def _kind_records(name, workouts):
     return found
 
 
-def _split(daily, today):
-    recent = [v for d, v in daily.items()
-              if today - timedelta(days=RECENT_DAYS) < d <= today]
-    earlier = [v for d, v in daily.items()
-               if today - timedelta(days=RECENT_DAYS + EARLIER_DAYS) < d
-               <= today - timedelta(days=RECENT_DAYS)]
-    return recent, earlier
-
-
 def _against(recent, earlier, more="higher", less="lower"):
     """'9 % higher than in the 4 weeks before', or '' without enough
     earlier days."""
@@ -167,7 +158,7 @@ def week(steps, sleep_hours, resting, workouts, today):
              ("more", "less")),
             ("Resting Heart Rate", resting, lambda v: f"{text.number(v)} bpm",
              "On average", ("higher", "lower"))):
-        recent, earlier = _split(daily, today)
+        recent, earlier = stats.split(daily, today, RECENT_DAYS, EARLIER_DAYS)
         if not recent:
             continue
         note = _against(recent, earlier, *words)

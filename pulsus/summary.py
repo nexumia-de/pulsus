@@ -4,7 +4,7 @@ from datetime import date, timedelta
 
 from gi.repository import Adw, GLib, Gtk
 
-from pulsus import insight, text
+from pulsus import insight, stats, text
 
 
 def gather(store, step_goal, today=None):
@@ -16,7 +16,8 @@ def gather(store, step_goal, today=None):
     sleep = {d: text.hours(v) for d, v in store.daily_sleep(since, today).items()}
     resting = store.daily_resting_heart_rate(since, today)
     workouts = store.workouts()
-    return (insight.week(steps, sleep, resting, workouts, today - timedelta(days=1)),
+    return (insight.week(steps, sleep, resting, workouts,
+                         stats.last_complete_day(today, today)),
             insight.streaks(steps, step_goal, today),
             insight.records(steps, workouts))
 

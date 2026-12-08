@@ -6,7 +6,7 @@ not with population norms; say nothing until there is enough data; call
 a small change "about the same".
 """
 import math
-from datetime import timedelta
+from datetime import date, timedelta
 from statistics import fmean, quantiles
 
 # Days of data the normal range needs, and how far back it looks.
@@ -61,13 +61,30 @@ def compare(recent, earlier):
     return fmean(recent) / before - 1
 
 
-def trend_sentence(daily, today, what, recent_days=7, earlier_days=28):
-    """'This week: 9% more steps than in the 4 weeks before.' or None."""
+def last_complete_day(day, today=None):
+    """`day` once it is over, else the day before. A day that has just
+    begun holds only a part of its steps, so averages and trends stop
+    the day before it (#21)."""
+    today = today or date.today()
+    return day if day < today else day - timedelta(days=1)
+
+
+def split(daily, last, recent_days=7, earlier_days=28):
+    """(recent, earlier): the values of the `recent_days` days up to
+    `last` and of the `earlier_days` days before them. The one rule for
+    the trend on every page and in the Summary."""
     recent = [v for d, v in daily.items()
-              if today - timedelta(days=recent_days) < d <= today]
+              if last - timedelta(days=recent_days) < d <= last]
     earlier = [v for d, v in daily.items()
-               if today - timedelta(days=recent_days + earlier_days) < d
-               <= today - timedelta(days=recent_days)]
+               if last - timedelta(days=recent_days + earlier_days) < d
+               <= last - timedelta(days=recent_days)]
+    return recent, earlier
+
+
+def trend_sentence(daily, last, what, recent_days=7, earlier_days=28):
+    """'Last 7 days: steps 9% higher than in the 4 weeks before.' or
+    None. `last` is the last complete day (`last_complete_day`)."""
+    recent, earlier = split(daily, last, recent_days, earlier_days)
     if len(earlier) < BASELINE_MIN_DAYS or len(recent) < 3:
         return None
     change = compare(recent, earlier)

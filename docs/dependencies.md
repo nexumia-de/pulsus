@@ -59,3 +59,12 @@ instead, which needs no network permission. What is sent: the title and
 text the user typed, the app version and the kind of device
 ([feedback](../../phosh-toolkit/docs/feedback.md#what-is-sent)). Tests
 and screenshots set `PHOSH_TOOLKIT_TEST_KEYRING=memory`.
+
+Today's old-data banner has no button that opens Amazfish (#26): its
+desktop file (`ui/harbour-amazfish-ui.desktop` at `730b542`) declares no
+URI scheme or MIME type, so the OpenURI portal cannot start it, and a
+sandboxed app sees neither the host's applications nor their programs,
+so `Gio.AppInfo` cannot either. Starting it would need
+`--talk-name=org.freedesktop.Flatpak` (`flatpak-spawn --host`), which
+lets the app run any command outside the sandbox; display only does not
+need that.

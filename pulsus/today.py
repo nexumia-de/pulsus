@@ -12,9 +12,7 @@ from pulsus.charts import Series
 from pulsus.kinds import kind_name
 from pulsus.metric.view import scale
 from pulsus.metrics import METRICS
-
-# A banner when Amazfish has not stored anything for this long.
-STALE = timedelta(hours=24)
+from pulsus.newest import Newest
 
 
 def spark_series(daily, day, style, metric):
@@ -31,6 +29,9 @@ class TodayPage(Adw.NavigationPage):
         # Showing today follows the clock past midnight; a day picked
         # with ‹ stays (#32).
         self.follow = True
+        # The newest day with data that the banner's button showed: a
+        # sync moves Today on from it (#26).
+        self.jumped = None
         self.refreshed_on = None
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
@@ -50,10 +51,9 @@ class TodayPage(Adw.NavigationPage):
         menu.update_property([Gtk.AccessibleProperty.LABEL], ["Main Menu"])
         header.pack_end(menu)
         toolbar.add_top_bar(header)
-        self.banner = Adw.Banner(use_markup=False)   # the error is plain text
-        self.banner.connect("button-clicked", lambda *_: window.try_again())
+        self.newest = Newest(window, self.show_newest)
+        self.banner = self.newest.banner
         toolbar.add_top_bar(self.banner)
-        self._last = None
 
         self.cards = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE,
                                  homogeneous=True, max_children_per_line=3,
@@ -78,8 +78,7 @@ class TodayPage(Adw.NavigationPage):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18,
                       margin_top=12, margin_bottom=24, margin_start=12, margin_end=12)
         box.append(self.cards)
-        self.status = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER,
-                                css_classes=["caption", "dimmed"])
+        self.status = self.newest.status
         box.append(self.status)
         clamp = Adw.Clamp(maximum_size=1100, child=box)
         toolbar.set_content(Gtk.ScrolledWindow(
@@ -90,7 +89,14 @@ class TodayPage(Adw.NavigationPage):
     def show_day(self, day):
         self.day = min(day, date.today())
         self.follow = self.day == date.today()
+        self.jumped = None
         self.refresh()
+
+    def show_newest(self):
+        """The banner's button: the newest day Amazfish has data for."""
+        newest = self.newest.last.date()
+        self.show_day(newest)
+        self.jumped = self.day
 
     def date_changed(self):
         """True when the date has changed since the last refresh."""
@@ -105,7 +111,14 @@ class TodayPage(Adw.NavigationPage):
         store = self.window.source.store
         if store is None:
             return
-        today = date.today()
+        today, now = date.today(), datetime.now()
+        last = store.last_sample()
+        if self.newest.arrived(last, now):
+            self.window.toast("New data from Amazfish")
+            if self.jumped is not None and self.jumped == self.day:
+                self.day = min(last.date(), today)
+                self.follow = self.day == today
+                self.jumped = None if self.follow else self.day
         if self.day > today or self.follow:
             self.day = today
         self.refreshed_on = today
@@ -129,35 +142,11 @@ class TodayPage(Adw.NavigationPage):
                         self._fill_level)(store, metric, card)
         self._fill_workout(store)
         self._fill_summary(store)
-        self._last = store.last_sample()
         self.update_status()
 
     def update_status(self):
-        """The line at the bottom and the banner: a snapshot that failed
-        (#33) comes before data that is old, because syncing the watch
-        does not help then."""
-        last, now = self._last, datetime.now()
-        error = self.window.source.error
-        if last is None:
-            self.status.set_label("Amazfish has not stored any data yet.")
-        else:
-            newest = ("Newest data Watch Health could read from Amazfish"
-                      if error else "Newest data from Amazfish")
-            self.status.set_label(f"{newest}: {text.ago(last, now)}. "
-                                  "Watch Health only shows what Amazfish has downloaded "
-                                  "from the watch.")
-        if error:
-            self.banner.set_title(
-                f"Watch Health can't read Amazfish's newest data: {error}")
-            self.banner.set_button_label("Try Again")
-            self.banner.set_revealed(True)
-            return
-        stale = last is None or now - last > STALE
-        self.banner.set_title(
-            "No new data from Amazfish for over a day. Open Amazfish to sync the watch."
-            if stale else "")
-        self.banner.set_button_label(None)
-        self.banner.set_revealed(stale)
+        """After a refresh, or when a snapshot failed or worked again."""
+        self.newest.update(self.day, datetime.now())
 
     def _daily(self, store, metric):
         raw = getattr(store, metric.daily)(self.day - timedelta(days=35), self.day)

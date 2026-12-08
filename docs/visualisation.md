@@ -71,10 +71,20 @@ current versions), on 2026-11-04 at the owner's request:
   page moves on to the new day after midnight (on the next snapshot,
   when the window comes back to the front, or within a minute while it
   stays open); a day picked with ‹ stays (#32). At the bottom when
-  Amazfish last stored data; a banner after 24 h without new data, or,
-  when Watch Health could not copy Amazfish's newest data, a banner
-  with the reason and Try Again instead
-  ([reading safely](amazfish-data.md#reading-safely)).
+  Amazfish last stored data. After 24 h without new data a banner names
+  the newest day with data ("Newest data from Amazfish: Sat 5 Dec. Open
+  Amazfish to sync the watch.") with a button **Show 5 Dec** that jumps
+  there, hidden while that day is shown; a screen of "–" for today
+  looked as if the data were lost (#26). When old data (or the first
+  data) gets newer while the app is open, a toast says "New data from
+  Amazfish"; a sync while the data is fresh stays silent. If the button
+  led to the day shown, Today moves on to the new newest day (today,
+  following the clock again); a day picked with ‹ › stays. There is no
+  button that opens Amazfish ([permissions](dependencies.md#permissions)).
+  When Watch Health could not copy Amazfish's newest data, a banner
+  with the reason and Try Again comes instead
+  ([reading safely](amazfish-data.md#reading-safely)); `pulsus/newest.py`
+  decides which.
 - **Metric**: Day / Week / Month / Year (Day only where it exists; the
   year shows 52 weekly averages), headline, trend sentence, chart,
   numbers, normal range, "How It Is Measured". Week, Month and Year use

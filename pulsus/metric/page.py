@@ -50,6 +50,8 @@ class MetricPage(Adw.NavigationPage):
         self.window = window
         self.metric = metric
         self.day = day
+        # At the newest period the page follows the clock, as Today does.
+        self.follow = span.is_newest(day)
         self.range_id = first_range(metric, range_id)
         toolbar = Adw.ToolbarView()
         toolbar.add_top_bar(Adw.HeaderBar())
@@ -129,23 +131,28 @@ class MetricPage(Adw.NavigationPage):
             self.window.settings_store.save(settings)
             self.refresh()
 
+    def _shown_day(self):
+        return span.anchor(self.day, DAYS[self.range_id], ends=self.metric.ends)
+
     def _on_step(self, button, forward):
-        self.day = span.step(self.day, DAYS[self.range_id], forward,
+        self.day = span.step(self._shown_day(), DAYS[self.range_id], forward,
                              ends=self.metric.ends)
+        self.follow = span.is_newest(self.day)
         self.refresh()
 
     def _on_newest(self, *_):
         self.day = date.today()
+        self.follow = True
         self.refresh()
 
-    def _update_period_bar(self, store):
+    def _update_period_bar(self, store, day):
         days, ends = DAYS[self.range_id], self.metric.ends
         noun = NOUNS[self.range_id]
-        newest = span.is_newest(self.day)
-        self.period.set_label(span.label(self.day, days, ends=ends))
+        newest = span.is_newest(day)
+        self.period.set_label(span.label(day, days, ends=ends))
         self.next.set_sensitive(not newest)
         self.previous.set_sensitive(
-            span.has_earlier(self.day, days, store.first_day(), ends=ends))
+            span.has_earlier(day, days, store.first_day(), ends=ends))
         self.newest.set_sensitive(not newest)
         what = "Today" if days == 1 else f"Newest {noun}"
         self.newest.set_tooltip_text(f"Go to {what}")
@@ -159,12 +166,13 @@ class MetricPage(Adw.NavigationPage):
         store = self.window.source.store
         if store is None:
             return
-        self.day = min(self.day, date.today())
-        self._update_period_bar(store)
+        self.day = date.today() if self.follow else min(self.day, date.today())
+        day = self._shown_day()
+        self._update_period_bar(store, day)
         if self.range_id == "day":
-            view = day_view(store, self.metric, self.day)
+            view = day_view(store, self.metric, day)
         else:
-            view = period_view(store, self.metric, self.day, DAYS[self.range_id],
+            view = period_view(store, self.metric, day, DAYS[self.range_id],
                                self.window.settings.step_goal)
         self.headline.set_label(view.headline)
         self.caption.set_label(view.caption)

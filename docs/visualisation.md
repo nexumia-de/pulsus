@@ -81,7 +81,10 @@ current versions), on 2026-11-04 at the owner's request:
   before the ones shown, so periods never overlap, › comes back and
   ends on the newest period; the label names the days the numbers use
   (the year when it is not this year) and jumps back to the newest
-  period. › and the label are insensitive at the newest period, ‹ once
+  period. A week, month or year that holds the newest complete days
+  (opened on yesterday) is the newest period (`span.anchor`), and a page
+  at the newest period moves on with the clock after midnight, as Today
+  does (#32). › and the label are insensitive at the newest period, ‹ once
   the period before would end before the first day Amazfish stored.
   Taps only, so swipes stay with the navigation view (rule 8). An
   earlier period's trend names its days ("7 days to 27 Nov: …").

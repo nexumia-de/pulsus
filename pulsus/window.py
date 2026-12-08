@@ -99,8 +99,12 @@ class Window(Adw.ApplicationWindow):
             self.source.refresh()
 
     def _on_clock(self):
+        # After midnight Today and the metric pages at the newest period
+        # move on to the new day.
         if self.today is not None and self.today.date_changed():
-            self.today.refresh()
+            for page in self._pages():
+                if hasattr(page, "refresh"):
+                    page.refresh()
         return GLib.SOURCE_CONTINUE
 
     def _on_changed(self, *_):

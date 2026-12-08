@@ -41,6 +41,21 @@ def test_weeks_follow_each_other_without_overlap():
     assert span.is_newest(TODAY, EVENING) and not span.is_newest(earlier, EVENING)
 
 
+def test_a_week_up_to_yesterday_is_the_newest_week():
+    """Opened on yesterday (from Today, or Day then Week) a week holds the
+    newest complete days: it is drawn as today's, so › does not show
+    the same days again."""
+    yesterday = TODAY - timedelta(days=1)
+    assert span.anchor(yesterday, WEEK, EVENING) == TODAY
+    assert span.anchor(yesterday, 1, EVENING) == yesterday
+    two_back = TODAY - timedelta(days=2)
+    assert span.anchor(two_back, WEEK, EVENING) == two_back
+    # A night is complete at noon: before it, yesterday's week is newest.
+    ends = BY_ID["sleep"].ends
+    assert span.anchor(yesterday, WEEK, MORNING, ends) == TODAY
+    assert span.anchor(yesterday, WEEK, EVENING, ends) == yesterday
+
+
 def test_a_night_is_complete_at_noon():
     ends = BY_ID["sleep"].ends
     assert ends == NIGHT_ENDS

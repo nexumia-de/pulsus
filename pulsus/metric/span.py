@@ -33,6 +33,19 @@ def step(day, days, forward, now=None, ends=timedelta(days=1)):
     return today if later >= newest else later
 
 
+def anchor(day, days, now=None, ends=timedelta(days=1)):
+    """`day` as the page draws it: today when the period of `days` days
+    up to `day` holds the newest complete days (a week opened on
+    yesterday), so the newest period is not also an earlier one."""
+    now = now or datetime.now()
+    today = now.date()
+    day = min(day, today)
+    if days > 1 and bounds(day, days, now, ends)[1] >= \
+            stats.last_complete_day(today, now, ends):
+        return today
+    return day
+
+
 def is_newest(day, now=None):
     return day >= (now or datetime.now()).date()
 

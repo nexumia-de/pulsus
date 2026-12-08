@@ -376,6 +376,7 @@ def test_metric_pages_step_through_earlier_periods(app, tmp_path):
     ‹ | Today | › group (#22)."""
     from datetime import date, timedelta
     from pulsus import demo
+    from pulsus.metric import span
     window = new_window(app, demo.create(tmp_path / "amazfish.kexi", days=40))
     today = window.today
     assert not today.to_today.get_sensitive()
@@ -396,6 +397,16 @@ def test_metric_pages_step_through_earlier_periods(app, tmp_path):
     page.previous.emit("clicked")
     assert page.day == date.today() - timedelta(days=1)
     assert page.period.get_label() == "Yesterday" and page.next.get_sensitive()
+    # Week from yesterday's night: before noon it holds the newest nights,
+    # so there is no › to the same nights (tests/test_span.py).
+    page.range_buttons["week"].set_active(True)
+    iterate()
+    newest = span.anchor(page.day, 7, ends=page.metric.ends) == date.today()
+    assert page.next.get_sensitive() != newest
+    assert page.newest.get_sensitive() != newest
+    page.range_buttons["day"].set_active(True)
+    iterate()
+    assert page.period.get_label() == "Yesterday"
     page.newest.emit("clicked")
     assert page.day == date.today()
 
@@ -411,10 +422,15 @@ def test_metric_pages_step_through_earlier_periods(app, tmp_path):
     page.next.emit("clicked")
     iterate()
     assert page.day == date.today() and page.period.get_label() == label
-    # The way back ends at the first day with data.
-    for _ in range(10):
+    # The way back ends at the first day with data (emit() also runs an
+    # insensitive button, so the loop stops itself).
+    steps = 0
+    while page.previous.get_sensitive() and steps < 10:
         page.previous.emit("clicked")
-    assert not page.previous.get_sensitive()
+        steps += 1
+    first = window.source.store.first_day()
+    assert 3 <= steps < 10 and page.day >= first
+    assert span.step(page.day, 7, False) < first
     window.nav.pop()
     iterate()
 

@@ -99,6 +99,8 @@ class MetricPage(Adw.NavigationPage):
         self.trend.set_label(view.trend)
         self.trend.set_visible(bool(view.trend))
         self.chart.set_series(view.series)
+        self.hint.set_label("Tap the chart to see a value." + (
+            " Line: 7-day average." if view.series.has_average() else ""))
         self.hint.set_visible(view.tappable)
         for row in self._rows:
             self.numbers.remove(row)

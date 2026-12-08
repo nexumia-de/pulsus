@@ -14,6 +14,8 @@ GAP_METRES = 500.0
 # Scale bar lengths to choose from, in metres.
 SCALES = (50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000)
 PADDING = 18
+# Start and end closer than this (pixels) share one label (#24).
+TOGETHER = 30
 
 
 def project(points):
@@ -34,6 +36,15 @@ def scale_length(metres_wide):
 
 def scale_text(metres):
     return f"{metres // 1000} km" if metres >= 1000 else f"{metres} m"
+
+
+def labels(start, end):
+    """((x, y), text, above) for the start and end marks: one label when
+    they are less than TOGETHER pixels apart, so the words do not
+    overlap (#24)."""
+    if math.dist(start, end) < TOGETHER:
+        return [(start, "Start and end", True)]
+    return [(start, "Start", True), (end, "End", False)]
 
 
 class Route(Gtk.Widget):
@@ -101,20 +112,20 @@ class Route(Gtk.Widget):
         stroke.set_line_cap(Gsk.LineCap.ROUND)
         snapshot.append_stroke(path.to_path(), stroke, accent)
 
-        # Start: a dot; end: a square. Both are named, so the shape and
+        # Start: a dot; end: an open square, so the dot stays visible
+        # inside it on a round course. Both are named, so the shape and
         # the word carry it, not a colour.
-        for (x, y), name, start in ((pixels[0], "Start", True),
-                                    (pixels[-1], "End", False)):
-            mark = Gsk.PathBuilder.new()
-            if start:
-                mark.add_circle(_point(x, y), 6)
-            else:
-                mark.add_rect(_rect(x - 5, y - 5, 10, 10))
-            snapshot.append_fill(mark.to_path(), Gsk.FillRule.WINDING, fg)
+        end = Gsk.PathBuilder.new()
+        end.add_rect(_rect(pixels[-1][0] - 7, pixels[-1][1] - 7, 14, 14))
+        snapshot.append_stroke(end.to_path(), Gsk.Stroke.new(2.0), fg)
+        start = Gsk.PathBuilder.new()
+        start.add_circle(_point(*pixels[0]), 5)
+        snapshot.append_fill(start.to_path(), Gsk.FillRule.WINDING, fg)
+        for (x, y), name, above in labels(pixels[0], pixels[-1]):
             layout = self._label(name)
             lw, lh = layout.get_pixel_size()
-            lx = min(max(x + 9, 0), width - lw)
-            ly = min(max(y - lh - 4 if start else y + 6, 0), height - lh)
+            lx = min(max(x + 10, 0), width - lw)
+            ly = min(max(y - lh - 4 if above else y + 8, 0), height - lh)
             self._text(snapshot, layout, lx, ly, fg)
 
         # Scale bar, bottom left.

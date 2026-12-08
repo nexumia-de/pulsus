@@ -31,5 +31,10 @@ def axis(metric, value):
     return f"{value:g}"
 
 
+def scale(metric):
+    """The Series fields for the metric's y axis (#24)."""
+    return {"y_span": metric.span, "y_top": metric.top, "y_digits": metric.digits}
+
+
 def with_unit(metric, value):
     return f"{metric.format(value)} {metric.unit}".strip()

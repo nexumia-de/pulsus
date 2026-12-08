@@ -10,16 +10,17 @@ from pulsus import NAME, insight, stats, text
 from pulsus.card import Card
 from pulsus.charts import Series
 from pulsus.kinds import kind_name
+from pulsus.metric.view import scale
 from pulsus.metrics import METRICS
 
 # A banner when Amazfish has not stored anything for this long.
 STALE = timedelta(hours=24)
 
 
-def spark_series(daily, day, style):
+def spark_series(daily, day, style, metric):
     span = [day - timedelta(days=6 - n) for n in range(7)]
     return Series([(n, daily.get(d)) for n, d in enumerate(span)],
-                  "bars" if style == "bars" else "dots", 0, 6)
+                  "bars" if style == "bars" else "dots", 0, 6, **scale(metric))
 
 
 class TodayPage(Adw.NavigationPage):
@@ -169,12 +170,12 @@ class TodayPage(Adw.NavigationPage):
         card.progress.set_visible(steps is not None)
         if steps is None:
             card.show("–", "", "No steps stored for this day.",
-                      spark_series(daily, self.day, "bars"), "no data")
+                      spark_series(daily, self.day, "bars", metric), "no data")
             return
         card.progress.set_fraction(min(1.0, steps / goal))
         card.show(text.number(steps), "steps",
                   f"{steps / goal:.0%} of your goal of {text.number(goal)}.",
-                  spark_series(daily, self.day, "bars"))
+                  spark_series(daily, self.day, "bars", metric))
 
     def _fill_heart_rate(self, store, metric, card):
         daily = self._daily(store, metric)
@@ -193,11 +194,11 @@ class TodayPage(Adw.NavigationPage):
             reason = ("Too few readings while asleep for a resting heart rate."
                       if measured else "No heart rate stored for this day.")
             card.show("–", "", prefix + reason,
-                      spark_series(daily, self.day, "dots"), "no data")
+                      spark_series(daily, self.day, "dots", metric), "no data")
             return
         context = prefix + self._normal(metric, daily, value)
         card.show(text.number(value), "bpm resting", context.strip(),
-                  spark_series(daily, self.day, "dots"))
+                  spark_series(daily, self.day, "dots", metric))
 
     def _fill_sleep(self, store, metric, card):
         sleep = store.sleeps(self.day - timedelta(days=35), self.day)
@@ -205,7 +206,7 @@ class TodayPage(Adw.NavigationPage):
         night = sleep.get(self.day)
         if night is None:
             card.show("–", "", "No sleep stored for last night.",
-                      spark_series(daily, self.day, "bars"), "no data")
+                      spark_series(daily, self.day, "bars", metric), "no data")
             return
         earlier = [v for d, v in daily.items() if d < self.day]
         context = f"{text.clock(night.start)}–{text.clock(night.end)}."
@@ -213,32 +214,32 @@ class TodayPage(Adw.NavigationPage):
             typical = fmean(earlier[-stats.BASELINE_DAYS:])
             context += f" Your average is {text.duration_hours(typical)}."
         card.show(text.duration(night.asleep), "asleep", context,
-                  spark_series(daily, self.day, "bars"))
+                  spark_series(daily, self.day, "bars", metric))
 
     def _fill_pai(self, store, metric, card):
         raw = store.daily_pai(self.day - timedelta(days=7), self.day)
         daily = {d: v[1] for d, v in raw.items()}
         if self.day not in raw:
             card.show("–", "", "No PAI stored for this day.",
-                      spark_series(daily, self.day, "dots"), "no data")
+                      spark_series(daily, self.day, "dots", metric), "no data")
             return
         earned, total = raw[self.day]
         card.progress.set_visible(True)
         card.progress.set_fraction(min(1.0, total / 100))
         card.show(text.number(total), "PAI",
                   f"Last 7 days, {text.number(earned)} earned on this day. "
-                  "The watch suggests 100.", spark_series(daily, self.day, "dots"))
+                  "The watch suggests 100.", spark_series(daily, self.day, "dots", metric))
 
     def _fill_level(self, store, metric, card):
         daily = self._daily(store, metric)
         value = daily.get(self.day)
         if value is None:
             card.show("–", "", f"No {metric.what} stored for this day.",
-                      spark_series(daily, self.day, "dots"), "no data")
+                      spark_series(daily, self.day, "dots", metric), "no data")
             return
         card.show(metric.format(value), metric.unit or "average",
                   self._normal(metric, daily, value),
-                  spark_series(daily, self.day, "dots"))
+                  spark_series(daily, self.day, "dots", metric))
 
     def _normal(self, metric, daily, value):
         """Where the value sits in the user's normal range, as text."""

@@ -77,7 +77,7 @@ class WorkoutPage(Adw.NavigationPage):
             values = [v for _, v in readings]
             chart.set_series(Series(
                 readings, "line", 0, length, slots=False, gap=180,
-                y_format=lambda v: f"{v:g}",
+                y_format=lambda v: f"{v:g}", y_span=20, y_digits=0,
                 describe=lambda x, y: f"{int(x // 60)} min: {y} bpm",
                 x_labels=[(t, f"{t // 60} min") for t in range(0, int(length) + 1, step)],
                 summary=f"Heart rate during the workout, {min(values)} to "

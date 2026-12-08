@@ -100,14 +100,29 @@ def trend_sentence(daily, last, what, recent_days=7, earlier_days=28):
     return f"Last 7 days: {what} {abs(change):.0%} {direction} than in {period}."
 
 
-def nice_ticks(low, high, count=4):
-    """Round axis ticks covering [low, high]: (ticks, axis_low, axis_high)."""
+def nice_ticks(low, high, count=4, digits=None):
+    """Round axis ticks covering [low, high]: (ticks, axis_low, axis_high).
+
+    digits: the decimals the measure is shown with (0 for whole numbers
+    like steps, bpm, %); no tick then has more, so a whole-number measure
+    never gets 47.5 or 0.25 on its axis (#24)."""
     if high <= low:
         high = low + 1
     raw = (high - low) / count
     magnitude = 10 ** math.floor(math.log10(raw))
-    step = next(m * magnitude for m in (1, 2, 2.5, 5, 10) if m * magnitude >= raw)
-    axis_low = math.floor(low / step) * step
-    axis_high = math.ceil(high / step) * step
+    smallest = 0 if digits is None else 10 ** -digits
+
+    def fits(m):
+        step = m * magnitude
+        if step < raw or step < smallest * (1 - 1e-9):
+            return False
+        # 2.5 × 10^n has one more decimal than 10^n.
+        return digits is None or m != 2.5 or magnitude * (1 + 1e-9) >= 10 * smallest
+
+    step = next((m * magnitude for m in (1, 2, 2.5, 5, 10) if fits(m)), smallest)
+    axis_low = math.floor(low / step + 1e-9) * step
+    axis_high = math.ceil(high / step - 1e-9) * step
     n = round((axis_high - axis_low) / step)
-    return [axis_low + i * step for i in range(n + 1)], axis_low, axis_high
+    places = 10 if digits is None else digits + 1
+    return [round(axis_low + i * step, places) for i in range(n + 1)], \
+        round(axis_low, places), round(axis_high, places)

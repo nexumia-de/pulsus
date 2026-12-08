@@ -65,6 +65,7 @@ class Record:
     when: date
     workout_id: int | None = None
     kind: str = ""               # of the workout, when the title does not name it
+    metric: str = ""             # a metric id: the record opens its day (#25)
 
 
 def records(daily_steps, workouts):
@@ -76,7 +77,8 @@ def records(daily_steps, workouts):
         day = max(daily_steps, key=daily_steps.get)
         if daily_steps[day] > 0:
             found.append(Record("Most Steps in a Day",
-                                f"{text.number(daily_steps[day])} steps", day))
+                                f"{text.number(daily_steps[day])} steps", day,
+                                metric="steps"))
     if workouts:
         longest = max(workouts, key=lambda w: w.duration)
         found.append(Record("Longest Workout",
@@ -144,6 +146,13 @@ class Line:
     title: str
     value: str
     note: str = ""
+    # The note after "A day on average": ", 9 % more than in the 4 weeks
+    # before" or " over 3 days", for the Today card's sentence (#25).
+    tail: str = ""
+
+
+def days(count):
+    return f"{count} day" if count == 1 else f"{count} days"
 
 
 def week(steps, sleep_hours, resting, workouts, today, last_night=None):
@@ -163,18 +172,36 @@ def week(steps, sleep_hours, resting, workouts, today, last_night=None):
         if not recent:
             continue
         note = _against(recent, earlier, *words)
-        lines.append(Line(title, show(fmean(recent)),
-                          f"{per}, {note}." if note else
-                          f"{per} over {len(recent)} "
-                          f"{'day' if len(recent) == 1 else 'days'}."))
+        tail = f", {note}" if note else f" over {days(len(recent))}"
+        lines.append(Line(title, show(fmean(recent)), f"{per}{tail}.", tail))
+    workout_line = _workouts(workouts, today, _first_day(
+        steps, sleep_hours, resting, workouts, today))
+    return lines + ([workout_line] if workout_line else [])
+
+
+def _first_day(steps, sleep_hours, resting, workouts, today):
+    """The first day Amazfish has data for, as far as the inputs show."""
+    return min([*steps, *sleep_hours, *resting,
+                *(w.start.date() for w in workouts)], default=today)
+
+
+def _workouts(workouts, today, first):
+    """'3 workouts, 1 h 46 min' and how many a week there were in the 4
+    weeks before; no comparison before 14 earlier days with data (rule 3,
+    #25)."""
     start = today - timedelta(days=RECENT_DAYS)
+    before = start - timedelta(days=EARLIER_DAYS)
     recent = [w for w in workouts if start < w.start.date() <= today]
-    earlier = [w for w in workouts
-               if start - timedelta(days=EARLIER_DAYS) < w.start.date() <= start]
-    if recent or earlier:
-        total = sum((w.duration for w in recent), timedelta())
-        value = f"{len(recent)} · {text.duration(total)}" if recent else "None"
-        per_week = len(earlier) / (EARLIER_DAYS / 7)
-        lines.append(Line("Workouts", value,
-                          f"{per_week:g} a week in the {EARLIER_DAYS // 7} weeks before."))
-    return lines
+    earlier = [w for w in workouts if before < w.start.date() <= start]
+    if not (recent or earlier):
+        return None
+    total = sum((w.duration for w in recent), timedelta())
+    count = f"{len(recent)} {'workout' if len(recent) == 1 else 'workouts'}"
+    value = f"{count}, {text.duration(total)}" if recent else "None"
+    earlier_days = (start - max(first - timedelta(days=1), before)).days
+    if earlier_days < stats.BASELINE_MIN_DAYS:
+        recent_days = (today - max(first - timedelta(days=1), start)).days
+        return Line("Workouts", value, f"Over {days(recent_days)}.")
+    per_week = round(len(earlier) / (earlier_days / 7), 1)
+    return Line("Workouts", value,
+                f"{per_week:g} a week in the {EARLIER_DAYS // 7} weeks before.")

@@ -43,7 +43,8 @@ def _steps(store, metric, day):
     series.summary = f"Steps on {text.day(day)}: {text.number(total)}."
     return View(series, f"{text.number(total)} steps", text.day(day), rows=[
         ("Total", text.number(total)),
-        ("Busiest hour", f"{busiest:02d}:00–{busiest + 1:02d}:00")])
+        # No steps, no busiest hour (#25).
+        ("Busiest hour", f"{busiest:02d}:00–{busiest + 1:02d}:00" if total else "–")])
 
 
 def _readings(store, metric, day):

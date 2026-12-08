@@ -47,13 +47,17 @@ current versions), on 2026-11-04 at the owner's request:
    complete at noon, when its [window](amazfish-data.md#sleep) ends
    (`Metric.ends`).
 4. **Gaps stay gaps**: no line across missing minutes or days; missing
-   values are "–" or "No data", never 0.
+   values are "–" or "No data", never 0. A day without steps has no
+   busiest hour ("–", #25).
 5. **Estimates say so**: resting heart rate and sleep are derived by
    Pulsus ([Amazfish's data](amazfish-data.md)); each page explains how
    in "How It Is Measured".
 6. **Numbers are written out**: headline, lowest/average/highest rows,
    the value under the finger (tap), and an accessible label with a
-   summary for every chart. Colour is never the only carrier.
+   summary for every chart. Colour is never the only carrier. A number
+   says what it counts ("3 workouts, 1 h 46 min") and carries its unit
+   once: sleep's "8 h 16 min" has no extra "h" (`Metric.unit` is empty,
+   #25).
 7. **No invented scores**: Pulsus shows what the watch measured and
    simple statistics of it. PAI is the watch's own score.
 8. **Swipe back everywhere**; the chart takes taps only, so horizontal
@@ -88,7 +92,10 @@ current versions), on 2026-11-04 at the owner's request:
   night from noon on) against the
   four weeks before, in the words of rule 3 ("about the same" under
   5 %, "more/fewer", "higher/lower", never good or bad; no comparison
-  before 14 earlier days). *Step Goal Streak*: days in a row at the
+  before 14 earlier days with data: then the line says over how many
+  days, for workouts too, "Over 4 days.", #25). Workouts: "3 workouts,
+  1 h 46 min" and how many a week there were in the four weeks before,
+  counted from Amazfish's first day with data. *Step Goal Streak*: days in a row at the
   step goal; today counts once it reached the goal and does not break
   the streak before; a day without data breaks it; the longest streak
   with its last day. *Records*: most steps in a day, longest workout
@@ -99,9 +106,12 @@ current versions), on 2026-11-04 at the owner's request:
   Outdoor Running) or the highest average speed in km/h for cycling
   (also Indoor and Outdoor Cycling); the kind is in the title ("Running: Longest
   Distance"), because a ride is always longer and faster than a run
-  (#35). Each record has its date; a workout record opens the workout. The Today
+  (#35). Each record has its date; a workout record opens the workout, Most
+  Steps in a Day opens Steps ▸ Day of that date (back returns to the
+  Summary, #25). The Today
   card shows the current streak and reads back only as far as the
-  streak reaches.
+  streak reaches; its sentence reads "Last 7 days: 10,678 steps a day,
+  about the same as in the 4 weeks before." (#25).
 - **Workouts**: by month.
 - **Workout**: duration and times; the route from the GPS track, to
   scale, north up, start as a dot and end as an open square (so a dot

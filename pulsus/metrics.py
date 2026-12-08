@@ -36,6 +36,10 @@ class Metric:
     # calendar day at the next midnight, a night (sleep, keyed by the
     # morning's date) at noon (stats.last_complete_day, #21).
     ends: timedelta = timedelta(days=1)
+    # The chart's y axis (#24): at least this span, so a small change
+    # looks small, and never above `top` (charts.y_range).
+    span: float = 0
+    top: float = None
 
     def format(self, value):
         if hasattr(value, "total_seconds"):
@@ -56,14 +60,15 @@ class Metric:
 METRICS = (
     Metric("steps", "Steps", "pulsus-steps-symbolic", "steps",
            "mi_band_activity", "daily_steps", "bars", "steps",
-           "All steps of the day, counted by the watch minute by minute."),
+           "All steps of the day, counted by the watch minute by minute.",
+           span=1000),
     Metric("heart-rate", "Resting Heart Rate", "pulsus-heart-symbolic", "bpm",
            "mi_band_activity", "daily_resting_heart_rate", "dots",
            "resting heart rate",
            "Estimated from the watch's readings: the average of the day's "
            "30 lowest one-minute values, on days with at least 30 readings "
            "while asleep; other days stay empty. The watch's own resting heart "
-           "rate is not stored by Amazfish.", baseline=True),
+           "rate is not stored by Amazfish.", baseline=True, span=20),
     Metric("sleep", "Sleep", "pulsus-sleep-symbolic", "h",
            "mi_band_activity", "daily_sleep", "bars", "sleep",
            "Time asleep in the night's main sleep, from the minutes the watch "
@@ -74,20 +79,21 @@ METRICS = (
     Metric("stress", "Stress", "pulsus-stress-symbolic", "",
            "stress", "daily_stress", "dots", "stress",
            "Average of the watch's automatic stress readings (0–100).",
-           baseline=True, readings="stress", readings_where="AND stress_type = 1"),
+           baseline=True, readings="stress", readings_where="AND stress_type = 1",
+           span=20, top=100),
     Metric("hrv", "Heart Rate Variability", "pulsus-hrv-symbolic", "ms",
            "hrv", "daily_hrv", "dots", "HRV",
            "Average of the watch's HRV readings, usually taken at night. "
            "Compare it only with your own values.",
-           baseline=True, readings="hrv"),
+           baseline=True, readings="hrv", span=20),
     Metric("spo2", "Blood Oxygen", "pulsus-oxygen-symbolic", "%",
            "spo2", "daily_spo2", "dots", "blood oxygen",
            "Average of the watch's SpO₂ readings. A wrist watch is not a "
-           "medical device.", readings="spo2"),
+           "medical device.", readings="spo2", span=10, top=100),
     Metric("temperature", "Skin Temperature", "pulsus-temperature-symbolic", "°C",
            "temperature", "daily_temperature", "dots", "skin temperature",
            "Average of the watch's skin temperature readings.", digits=1,
-           baseline=True, readings="temperature"),
+           baseline=True, readings="temperature", span=2),
     Metric("pai", "PAI", "pulsus-pai-symbolic", "",
            "pai", "daily_pai", "bars", "PAI",
            "Personal Activity Intelligence as the watch computes it: the "

@@ -5,7 +5,7 @@ from statistics import fmean
 
 from pulsus import text
 from pulsus.charts import Series
-from pulsus.metric.view import View, axis, with_unit
+from pulsus.metric.view import View, axis, scale, with_unit
 
 # Metrics that have a day view.
 DAY_VIEWS = {"steps", "heart-rate", "sleep", "stress", "hrv", "spo2", "temperature"}
@@ -35,7 +35,7 @@ def _steps(store, metric, day):
                     "bars", 0, 23, y_format=lambda v: axis(metric, v),
                     describe=lambda x, y: f"{x:02d}:00–{x + 1:02d}:00: "
                                           f"{text.number(y)} steps",
-                    x_labels=HOURS)
+                    x_labels=HOURS, **scale(metric))
     if not minutes:
         return _no_data(metric, day, series)
     total = sum(per_hour)
@@ -69,7 +69,8 @@ def _readings(store, metric, day):
                     y_format=lambda v: axis(metric, v),
                     describe=lambda x, y: f"{text.clock(start + timedelta(seconds=x))}"
                                           f": {with_unit(metric, y)}",
-                    x_labels=[(h * 3600, label) for h, label in HOURS])
+                    x_labels=[(h * 3600, label) for h, label in HOURS],
+                    **scale(metric))
     if not values:
         return _no_data(metric, day, series)
     low, high = min(values), max(values)

@@ -25,8 +25,11 @@ metainfo branding colours are `#f5c2cf` (light) and `#6e1a31` (dark).
 
 Marks use the accent, `#c6345a` in light mode (5.0:1 on the light
 card) and `#ef7b9b` in dark mode (5.0:1 on `#303030`), so they keep
-the 3:1 that graphics need; the normal-range band is the same colour at
-16 %. Grid lines and axis text use the theme's foreground colour at
+the 3:1 that graphics need (4.1:1 and 3.9:1 on the normal-range band);
+the band is the same colour at 16 %. The measured values (dots, bars)
+are always drawn at full accent; the 7-day average, derived from them,
+is a 1.5 px line at 70 % behind the dots (3.2:1 on the card) and named
+under the chart ("Line: 7-day average.") (#24). Grid lines and axis text use the theme's foreground colour at
 12 % and 60 %. Fixed data colours are allowed by the toolkit; none
 carries information alone.
 

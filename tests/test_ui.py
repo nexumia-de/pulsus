@@ -88,6 +88,9 @@ def test_today_metrics_and_workouts(app, demo_db, tmp_path):
             assert page.headline.get_label() and page.headline.get_label() != "No Data", \
                 (metric.id, range_name)
             assert page.chart.series is not None and page.chart.series.summary
+            # The line is named (#24).
+            assert ("Line: 7-day average" in page.hint.get_label()) == \
+                bool(page.chart.series.average), (metric.id, range_name)
         window.nav.pop()
         iterate()
 

@@ -27,6 +27,13 @@ current versions), on 2026-11-04 at the owner's request:
 1. **One measure per chart**, never two y axes. Bars for amounts that
    add up (steps, sleep, PAI), dots with a 7-day average line for levels
    (heart rate, stress, HRV, SpO₂, temperature). Bars start at zero.
+   The axis does not zoom into noise (#24): each measure has a minimum
+   span centred on the data (`Metric.span`: resting heart rate, stress
+   and HRV 20, SpO₂ 10 % and never above 100 %, skin temperature
+   2 °C, steps 1,000, so a day without steps is 0–1,000), and its ticks
+   have no more decimals than its values (`stats.nice_ticks(digits=)`:
+   whole numbers for steps, bpm, %, stress, PAI). x labels too close to
+   each other are thinned to every second (or third) one.
 2. **Your own normal range**: the 10th to 90th percentile of the 30
    days before the day shown (`stats.baseline`), drawn as a band; not
    shown before 14 days of data, and the page says so.
@@ -97,7 +104,9 @@ current versions), on 2026-11-04 at the owner's request:
   streak reaches.
 - **Workouts**: by month.
 - **Workout**: duration and times; the route from the GPS track, to
-  scale, north up, start as a dot and end as a square, a scale bar, no
+  scale, north up, start as a dot and end as an open square (so a dot
+  inside a square on a round course), one label "Start and end" when
+  they are less than 30 px apart, a scale bar, no
   map ([decision](decisions/route-without-map.md)), a jump of more than
   500 m breaks the line; the heart rate during it (from the minute
   rows); minutes in five heart-rate zones as rows with a bar, limits in

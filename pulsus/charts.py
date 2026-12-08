@@ -5,6 +5,7 @@ is a band, the value under the finger is written out, and every chart
 has a text alternative for screen readers.
 """
 from dataclasses import dataclass, field
+from itertools import pairwise
 
 from gi.repository import Adw, Gdk, Graphene, Gsk, Gtk, Pango
 
@@ -19,6 +20,13 @@ ACCENT_DARK = "#ef7b9b"
 # A day still filling up (today) is drawn lighter until it is tapped;
 # its tapped value says "so far" (#21).
 PARTIAL_ALPHA = 0.4
+# The measured values are the strong mark; the 7-day average, derived
+# from them, is a thinner, lighter line behind them (#24).
+AVERAGE_ALPHA = 0.7
+AVERAGE_WIDTH = 1.5
+# Least room between two x-axis labels; closer, only every second (or
+# third, ...) label is written (#24).
+LABEL_GAP = 12
 
 
 def _rgba(spec, alpha=1.0):
@@ -44,6 +52,37 @@ def _rect(x, y, w, h):
     r = Graphene.Rect()
     r.init(x, y, w, h)
     return r
+
+
+def y_range(values, zero, span=0, top=None):
+    """The (low, high) the y axis must cover. Levels get a margin and at
+    least `span`, centred on the data and kept within 0..`top`, so a
+    change of 1 % does not fill the chart (#24); bars start at 0."""
+    low = 0 if zero else min(values)
+    high = max(values, default=0)
+    if zero:
+        return low, max(high, low + span)
+    pad = (high - low) * 0.1 or 1
+    low, high = low - pad, high + pad
+    if high - low < span:
+        middle = (low + high) / 2
+        low, high = middle - span / 2, middle + span / 2
+    ceiling = None if top is None else max(top, max(values))
+    if ceiling is not None and high > ceiling:
+        low, high = low - (high - ceiling), ceiling
+    if low < 0:
+        low, high = 0, high - low
+    return low, high
+
+
+def label_stride(placed):
+    """Write every n-th x label: the smallest n that leaves LABEL_GAP
+    between neighbours. placed: (left, width) per label, left to right."""
+    for stride in range(1, len(placed) + 1):
+        kept = placed[::stride]
+        if all(b[0] - (a[0] + a[1]) >= LABEL_GAP for a, b in pairwise(kept)):
+            return stride
+    return max(1, len(placed))
 
 
 @dataclass
@@ -72,6 +111,11 @@ class Series:
     y_zero: bool = None                  # start the axis at 0 (bars: yes)
     summary: str = ""                    # the text alternative
     partial: float = None                # x of a slot still filling up (today)
+    # The axis (#24): at least `y_span` high, centred on the data, never
+    # below 0 or above `y_top`; ticks with at most `y_digits` decimals.
+    y_span: float = 0
+    y_top: float = None
+    y_digits: int = None
 
 
 class Chart(Gtk.Widget):
@@ -127,12 +171,8 @@ class Chart(Gtk.Widget):
         if not values:
             values = [0, 1]
         zero = s.y_zero if s.y_zero is not None else s.style == "bars"
-        low = 0 if zero else min(values)
-        high = max(values)
-        if not zero:
-            pad = (high - low) * 0.1 or 1
-            low, high = low - pad, high + pad
-        return stats.nice_ticks(low, high, 2 if self.compact else 4)
+        return stats.nice_ticks(*y_range(values, zero, s.y_span, s.y_top),
+                                2 if self.compact else 4, s.y_digits)
 
     def _frame(self, width, height):
         """(left, top, plot width, plot height) and the axis."""
@@ -193,6 +233,9 @@ class Chart(Gtk.Widget):
         if s.style == "bars":
             self._bars(snapshot, frame, y_px, accent)
         elif s.style == "dots":
+            if s.average:
+                self._line(snapshot, frame, y_px, s.average,
+                           _with_alpha(accent, AVERAGE_ALPHA), AVERAGE_WIDTH)
             self._dots(snapshot, frame, y_px, accent)
         elif s.style == "line":
             self._line(snapshot, frame, y_px, s.points, accent, 2.0)
@@ -201,8 +244,6 @@ class Chart(Gtk.Widget):
                 a, b = self._x(x0, frame), self._x(x1, frame)
                 snapshot.append_color(accent, _rect(a, top + h * 0.25,
                                                     max(1.0, b - a), h * 0.5))
-        if s.average:
-            self._line(snapshot, frame, y_px, s.average, accent, 2.5)
         if s.goal is not None:
             path = Gsk.PathBuilder.new()
             path.move_to(left, y_px(s.goal))
@@ -246,14 +287,13 @@ class Chart(Gtk.Widget):
 
     def _dots(self, snapshot, frame, y_px, accent):
         radius = 2.5 if self.compact else 3.5
-        alpha = 1.0 if not self.series.average else 0.45
         for partial in (False, True):
             path = Gsk.PathBuilder.new()
             for x, y in self.series.points:
                 if y is not None and (x == self.series.partial) == partial:
                     path.add_circle(_point(self._x(x, frame), y_px(y)), radius)
             snapshot.append_fill(path.to_path(), Gsk.FillRule.WINDING, _with_alpha(
-                accent, alpha * (PARTIAL_ALPHA if partial else 1.0)))
+                accent, PARTIAL_ALPHA if partial else 1.0))
 
     def _line(self, snapshot, frame, y_px, points, color, width):
         s = self.series
@@ -281,16 +321,14 @@ class Chart(Gtk.Widget):
 
     def _x_labels(self, snapshot, frame, fg):
         _, top, w, h = frame
-        right = -1e9
+        placed = []
         for x, label in self.series.x_labels:
             layout = self._layout(label)
             lw, _ = layout.get_pixel_size()
-            px = self._x(x, frame) - lw / 2
-            px = min(max(px, 0), self.get_width() - lw)
-            if px < right + 6:
-                continue
+            px = min(max(self._x(x, frame) - lw / 2, 0), self.get_width() - lw)
+            placed.append((px, lw, layout))
+        for px, _, layout in placed[::label_stride([(px, lw) for px, lw, _ in placed])]:
             self._text(snapshot, layout, px, top + h + 4, _with_alpha(fg, 0.6))
-            right = px + lw
 
     def _selection(self, snapshot, frame, y_px, fg):
         s = self.series

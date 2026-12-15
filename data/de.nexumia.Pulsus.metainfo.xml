@@ -51,54 +51,66 @@
   <screenshots>
     <screenshot type="default">
       <caption>Today at a glance</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/today-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/today-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Today at a glance</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/today-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/today-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Steps of the last 30 days against your goal</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/steps-month-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/steps-month-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Steps of the last 30 days against your goal</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/steps-month-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/steps-month-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Resting heart rate in your own normal range</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/heart-rate-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/heart-rate-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Resting heart rate in your own normal range</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/heart-rate-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/heart-rate-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Last night's sleep</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/sleep-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/sleep-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Last night's sleep</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/sleep-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/sleep-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A workout with its route and heart rate</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/workout-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/workout-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A workout with its route and heart rate</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/workout-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/workout-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>The last 7 days, your step goal streak and your records</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/summary-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/summary-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>The last 7 days, your step goal streak and your records</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.1/summary-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/summary-desktop-light.png</image>
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.3.2" date="2026-12-15">
+      <description>
+        <ul>
+          <li>Range buttons are easier to tap and stay in place, cards are only as tall as their content, the Summary card has its own icon, sparklines name their days, and the heart-rate zone text is clearer.</li>
+          <li>When the newest data from the watch is more than a day old, Today's banner names that day and shows it with one tap, and a toast says when new data from Amazfish arrives.</li>
+          <li>Charts no longer make small changes look dramatic: daily values are drawn clearly, the y-axis keeps a sensible minimum range with whole-number ticks, and crowded axis and route labels no longer overlap.</li>
+          <li>Sleep no longer says "8 h 16 min h", a day without steps has no busiest hour, workouts are compared only once there are two earlier weeks of data and say "3 workouts", and the most steps record opens that day.</li>
+          <li>The week, month and year views no longer count today's unfinished day, so the average and the trend no longer drop every morning; today stays in the chart as a lighter bar that says how much so far.</li>
+          <li>Today's cards no longer keep empty space under their sparkline at medium widths, and a phone in landscape shows two cards side by side.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.3.1" date="2026-12-07">
       <description>
         <ul>

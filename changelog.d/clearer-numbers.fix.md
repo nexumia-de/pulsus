@@ -1,1 +1,0 @@
-Sleep no longer says "8 h 16 min h", a day without steps has no busiest hour, workouts are compared only once there are two earlier weeks of data and say "3 workouts", and the most steps record opens that day.

@@ -89,12 +89,12 @@ class Source(GObject.Object):
     def _try_again(self, reason):
         self._tries += 1
         log.debug("no snapshot (%s), try %d of %d", reason, self._tries, TRIES)
-        if self.store is None:
-            self.error = ("Amazfish is saving data. Watch Health tries again "
-                          "in a moment.")
-        elif self._tries >= TRIES:
+        if self._tries >= TRIES:
             # Out of tries with old data: say so, as for any failure (#33).
             self.error = "Amazfish was saving data during every try"
+        elif self.store is None:
+            self.error = ("Amazfish is saving data. Watch Health tries again "
+                          "in a moment.")
         if self._tries < TRIES and not self._timeout:
             self._timeout = GLib.timeout_add(SETTLE_MS, self._on_settled)
 
@@ -122,6 +122,16 @@ class Source(GObject.Object):
         if self.reload():
             self.emit("changed")
         return GLib.SOURCE_REMOVE
+
+    def stop(self):
+        """Stop watching: no monitors, no retry, no more signals. For a
+        Source that is replaced by a new one (Look Again, #43)."""
+        for monitor in self._monitors:
+            monitor.cancel()
+        self._monitors.clear()
+        if self._timeout:
+            GLib.source_remove(self._timeout)
+            self._timeout = 0
 
     @property
     def waiting(self):

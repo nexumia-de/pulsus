@@ -137,7 +137,7 @@ class WorkoutPage(Adw.NavigationPage):
             return None
         group = Adw.PreferencesGroup(
             title="Kilometres",
-            description="From the GPS track; pauses count.")
+            description="From the GPS track; pauses count")
         for n, (metres, seconds) in enumerate(parts, 1):
             took = text.minutes_seconds(seconds)
             if metres >= 1000:

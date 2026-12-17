@@ -69,23 +69,23 @@ class SummaryPage(Adw.NavigationPage):
         self.record_rows = {}
 
         group = self._group("Last 7 Days",
-                            "The last 7 complete days, against the 4 weeks before.")
+                            "The last 7 complete days, against the 4 weeks before")
         for line in lines:
             group.add(self._row(line.title, line.value, line.note))
         if not lines:
             group.add(self._row("No Data", "–", "Amazfish has stored nothing "
-                                                "for the last 7 days."))
+                                                "for the last 7 days"))
 
         group = self._group("Step Goal Streak",
-                            f"Days in a row with {text.number(goal)} steps or more.")
+                            f"Days in a row with {text.number(goal)} steps or more")
         group.add(self._row("Current Streak", insight.days(streak.current),
-                            "Today counts once the goal is reached."))
+                            "Today counts once the goal is reached"))
         group.add(self._row(
             "Longest Streak", insight.days(streak.longest),
-            f"Until {text.day(streak.longest_end)}." if streak.longest_end else ""))
+            f"Until {text.day(streak.longest_end)}" if streak.longest_end else ""))
 
         if self.records:
-            group = self._group("Records", "Your own bests in what Amazfish has stored.")
+            group = self._group("Records", "Your own bests in what Amazfish has stored")
             for record in self.records:
                 when = text.day(record.when)
                 row = self._row(record.title, record.value,

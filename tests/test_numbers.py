@@ -64,16 +64,16 @@ def test_workouts_are_not_compared_before_14_earlier_days():
     workouts = [workout(1, back(1), 60), workout(2, back(2), 30),
                 workout(3, back(3), 16)]
     lines = {line.title: line for line in insight.week(steps, {}, {}, workouts, TODAY)}
-    assert lines["Steps"].note == "A day on average over 4 days."
+    assert lines["Steps"].note == "A day on average over 4 days"
     assert lines["Workouts"].value == "3 workouts, 1 h 46 min"
-    assert lines["Workouts"].note == "Over 4 days."
+    assert lines["Workouts"].note == "Over 4 days"
     # 20 earlier days: compared, per week of those days.
     steps = {back(n): 9000 for n in range(27)}
     workouts += [workout(4, back(20), 30), workout(5, back(15), 30)]
     lines = {line.title: line for line in insight.week(steps, {}, {}, workouts, TODAY)}
-    assert lines["Workouts"].note == "0.7 a week in the 4 weeks before."
+    assert lines["Workouts"].note == "0.7 a week in the 4 weeks before"
     one = insight.week({}, {}, {}, [workout(1, TODAY, 40)], TODAY)
-    assert one[0].value == "1 workout, 40 min" and one[0].note == "Over 1 day."
+    assert one[0].value == "1 workout, 40 min" and one[0].note == "Over 1 day"
 
 
 def test_today_card_sentence_reads_as_one():

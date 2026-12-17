@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-17
+* **Update**: [Review checklist](design.md#review-checklist) (#61): single-sentence group descriptions and row subtitles drop their trailing period, after the toolkit's page composition rule P8: Summary (the groups, Current and Longest Streak, and the week lines of `insight.week`), the workout's pace description and Preferences ▸ Heart-Rate Zones. Verified with the tests and screenshots of Summary and a workout at 360×720 (`PULSUS_DEMO=1`).
 * **Fix**: [Reading safely](amazfish-data.md#reading-safely) (#43): Look Again on the "No Amazfish Data Found" page stops the old `Source` (`Source.stop`, its handlers disconnected) before it uses the new one, and the application keeps the new one for later windows. The page's note follows `notify::error` and says "Amazfish was saving data during every try" once the tries are used up instead of promising a retry. `tests/test_ui.py` covers both.
 
 ## 2026-12-08

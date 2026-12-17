@@ -17,7 +17,8 @@ class Window(Adw.ApplicationWindow):
                          default_height=700, title=NAME)
         # Breakpoints need a minimum size (phosh-toolkit adaptive rules).
         self.set_size_request(360, 294)
-        self.source = source
+        self.source = None
+        self._handlers = []
         self.settings_store = settings_store
         self.settings = settings_store.load()
         self.nav = Adw.NavigationView()
@@ -25,8 +26,8 @@ class Window(Adw.ApplicationWindow):
         self.set_content(self.toasts)
         self.today = None
         self.home = None
-        source.connect("changed", self._on_changed)
-        source.connect("notify::error", self._on_error)
+        self._status = None
+        self._use(source)
         # Back in front: Amazfish may have synced meanwhile.
         self.connect("notify::is-active", self._on_active)
         # Past midnight Today also moves on while the window stays in front
@@ -42,6 +43,17 @@ class Window(Adw.ApplicationWindow):
         menu.append(f"About {NAME}", "app.about")
         return menu
 
+    def _use(self, source):
+        """Follow `source`; a replaced one stops watching, so two never copy
+        into the same snapshot (#43)."""
+        if self.source is not None:
+            for handler in self._handlers:
+                self.source.disconnect(handler)
+            self.source.stop()
+        self.source = source
+        self._handlers = [source.connect("changed", self._on_changed),
+                          source.connect("notify::error", self._on_error)]
+
     def _show_root(self):
         if self.source.found:
             from pulsus.home import HomePage
@@ -50,6 +62,7 @@ class Window(Adw.ApplicationWindow):
             self.nav.replace([self.home])
         else:
             self.home = self.today = None
+            self._status = None
             self.nav.replace([self._missing_page()])
 
     def _missing_page(self):
@@ -63,15 +76,14 @@ class Window(Adw.ApplicationWindow):
         toolbar.add_top_bar(header)
         paths = "\n".join(GLib.markup_escape_text(str(p))
                           for p in data.searched_paths())
-        status = Adw.StatusPage(
-            icon_name="pulsus-heart-symbolic", title="No Amazfish Data Found",
-            description="Watch Health shows the data that Amazfish downloads from your "
-                        "watch. Pair your watch in Amazfish and let it sync once.\n\n"
-                        f"<small>Watch Health looked for:\n{paths}</small>")
-        if self.source.error:
-            status.set_description(status.get_description() + "\n\n<small>"
-                                   + GLib.markup_escape_text(self.source.error)
-                                   + "</small>")
+        status = Adw.StatusPage(icon_name="pulsus-heart-symbolic",
+                                title="No Amazfish Data Found")
+        self._missing_text = (
+            "Watch Health shows the data that Amazfish downloads from your "
+            "watch. Pair your watch in Amazfish and let it sync once.\n\n"
+            f"<small>Watch Health looked for:\n{paths}</small>")
+        self._status = status
+        self._update_missing()
         button = Gtk.Button(label="Look Again", halign=Gtk.Align.CENTER)
         button.add_css_class("pill")
         button.add_css_class("suggested-action")
@@ -81,15 +93,24 @@ class Window(Adw.ApplicationWindow):
         page.set_child(toolbar)
         return page
 
+    def _update_missing(self):
+        """The missing page's text with the newest error: it follows the
+        retries instead of keeping the text it was built with (#43)."""
+        text = self._missing_text
+        if self.source.error:
+            text += ("\n\n<small>" + GLib.markup_escape_text(self.source.error)
+                     + "</small>")
+        self._status.set_description(text)
+
     def _on_look_again(self, *_):
         path = data.find_database()
         if path is None:
             self.toast("Still no Amazfish database")
             return
         from pulsus.data.source import Source
-        self.source = Source(path)
-        self.source.connect("changed", self._on_changed)
-        self.source.connect("notify::error", self._on_error)
+        self._use(Source(path))
+        # A window opened later uses it too, not the stopped one.
+        self.get_application().source = self.source
         self._show_root()
 
     def _on_active(self, *_):
@@ -117,6 +138,8 @@ class Window(Adw.ApplicationWindow):
         """A snapshot failed or worked again: Today's banner says so."""
         if self.today is not None:
             self.today.update_status()
+        elif self._status is not None:
+            self._update_missing()
 
     def try_again(self):
         """Today's banner after a failed snapshot."""

@@ -86,7 +86,7 @@ def test_trend_matches_the_summary():
     view = period_view(Store(steps), BY_ID["steps"], TODAY, 7, 8000, now=EVENING)
     assert "20% higher" in view.trend
     line = insight.week(steps, {}, {}, [], TODAY - timedelta(days=1))[0]
-    assert line.note == "A day on average, 20% more than in the 4 weeks before."
+    assert line.note == "A day on average, 20% more than in the 4 weeks before"
 
 
 def test_month_and_year_leave_out_today():

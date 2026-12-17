@@ -6,7 +6,7 @@ from statistics import fmean
 
 from gi.repository import Adw, Gtk
 
-from pulsus import NAME, insight, stats, text
+from pulsus import insight, stats, text
 from pulsus.card import Card
 from pulsus.charts import Series
 from pulsus.kinds import kind_name
@@ -25,9 +25,12 @@ def spark_series(daily, day, style, metric):
                   "bars" if style == "bars" else "dots", 0, 6, **scale(metric))
 
 
-class TodayPage(Adw.NavigationPage):
+class TodayView(Adw.Bin):
+    """Today's cards: the first view of the home page (pulsus/home.py),
+    which puts the day controls, the title and the banner into its bars."""
+
     def __init__(self, window):
-        super().__init__(title=NAME, tag="today")
+        super().__init__()
         self.window = window
         self.day = date.today()
         # Showing today follows the clock past midnight; a day picked
@@ -37,10 +40,7 @@ class TodayPage(Adw.NavigationPage):
         # sync moves Today on from it (#26).
         self.jumped = None
         self.refreshed_on = None
-        toolbar = Adw.ToolbarView()
-        header = Adw.HeaderBar()
         self.title = Adw.WindowTitle(title="Today")
-        header.set_title_widget(self.title)
         self.previous = Gtk.Button(icon_name="go-previous-symbolic",
                                    tooltip_text="Previous Day")
         self.previous.update_property([Gtk.AccessibleProperty.LABEL], ["Previous Day"])
@@ -48,16 +48,8 @@ class TodayPage(Adw.NavigationPage):
         self.next = Gtk.Button(icon_name="go-next-symbolic", tooltip_text="Next Day")
         self.next.update_property([Gtk.AccessibleProperty.LABEL], ["Next Day"])
         self.next.connect("clicked", lambda *_: self.show_day(self.day + timedelta(days=1)))
-        header.pack_start(self.previous)
-        header.pack_start(self.next)
-        menu = Gtk.MenuButton(icon_name="open-menu-symbolic", tooltip_text="Main Menu",
-                              primary=True, menu_model=window.menu_model())
-        menu.update_property([Gtk.AccessibleProperty.LABEL], ["Main Menu"])
-        header.pack_end(menu)
-        toolbar.add_top_bar(header)
         self.newest = Newest(window, self.show_newest)
         self.banner = self.newest.banner
-        toolbar.add_top_bar(self.banner)
 
         # One column on a phone, two side by side from TWO_COLUMNS (a
         # breakpoint, not the cards' natural width, decides: #58).
@@ -101,8 +93,7 @@ class TodayPage(Adw.NavigationPage):
         two.add_setters([self.cards, self.cards],
                         ["min-children-per-line", "max-children-per-line"], [2, 2])
         content.add_breakpoint(two)
-        toolbar.set_content(content)
-        self.set_child(toolbar)
+        self.set_child(content)
         self.refresh()
 
     def show_day(self, day):
@@ -114,6 +105,7 @@ class TodayPage(Adw.NavigationPage):
     def show_newest(self):
         """The banner's button: the newest day Amazfish has data for."""
         newest = self.newest.last.date()
+        self.window.show_today()
         self.show_day(newest)
         self.jumped = self.day
 

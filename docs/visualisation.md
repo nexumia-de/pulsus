@@ -65,11 +65,26 @@ current versions), on 2026-11-04 at the owner's request:
 
 # Pages
 
+Today, Workouts and Summary are peer views of the home page
+(`pulsus/home.py`, #23): an `AdwViewStack` with an
+`AdwViewSwitcherBar` at the bottom below 600 sp, in thumb reach, and an
+`AdwViewSwitcher` in the header from 600 sp. Before, Workouts and
+Summary were the last two cards of Today (about four screens down at
+360×720) or two entries of the main menu between Preferences and About.
+The header keeps the title (the view, or the day shown on Today), the
+day arrows (on Today only; wide, the day shown stands next to them,
+because the switcher takes the title's place) and the menu. Ctrl+W
+shows Workouts. Every other page is pushed over the home page, so back
+returns to the view it was opened from. Workouts and Summary read the
+whole history and are filled when first shown and again after a new
+snapshot or new settings.
+
 - **Today**: one card per metric with data in the last 5 weeks: value,
   context line (goal, normal range, times), 7-day sparkline with its
   first weekday on the left and the day shown ("Today", or its weekday)
   on the right, so an empty last slot reads as "nothing yet" (#27); a
-  card for the last workout and a Summary card with its own icon. Each
+  card for the last workout and a Summary card with its own icon, kept as
+  previews that switch to their views. Each
   card is as tall as its content (no homogeneous flow box, #27), at every
   width: a breakpoint sets one or two columns and each card asks for its
   column's full width, because `GtkFlowBox` measures a row's height at
@@ -107,8 +122,8 @@ current versions), on 2026-11-04 at the owner's request:
   number, trend or normal range (#21). Day views: steps per
   hour, heart rate as 5-minute averages, sleep as a timeline, single
   readings as dots.
-- **Summary** (`insight.py`, `summary.py`): opened from its card on
-  Today or the menu. *Last 7 Days*: steps, sleep, resting heart rate
+- **Summary** (`insight.py`, `summary.py`): a view of the home
+  page, also opened from its card on Today. *Last 7 Days*: steps, sleep, resting heart rate
   and workouts of the seven complete days (for sleep, nights: last
   night from noon on) against the
   four weeks before, in the words of rule 3 ("about the same" under
@@ -133,7 +148,7 @@ current versions), on 2026-11-04 at the owner's request:
   card shows the current streak and reads back only as far as the
   streak reaches; its sentence reads "Last 7 days: 10,678 steps a day,
   about the same as in the 4 weeks before." (#25).
-- **Workouts**: by month.
+- **Workouts**: a view of the home page; by month.
 - **Workout**: duration and times; the route from the GPS track, to
   scale, north up, start as a dot and end as an open square (so a dot
   inside a square on a round course), one label "Start and end" when

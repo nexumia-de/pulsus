@@ -37,6 +37,7 @@ carries information alone.
 
 | Screen | Narrow (≤ 600 sp) | Wide |
 |---|---|---|
+| Home | Today, Workouts, Summary in a bottom switcher bar, day arrows and title in the header | switcher in the header, the day shown next to the arrows |
 | Today | one column of cards below 700 sp | two columns of equal width from 700 sp (a phone in landscape too), clamped to 1100 px |
 | Metric | four range buttons, 44 px high, headline, chart 220 px, number rows | clamped to 760 px |
 | Summary | three groups of rows: last 7 days, streak, records | same |
@@ -44,7 +45,11 @@ carries information alone.
 | Workout | duration, route 240 px, heart-rate chart, zone rows, kilometre rows, numbers | clamped to 760 px |
 | No database | status page with the paths searched and "Look Again" | same |
 
-Every page is pushed onto one `AdwNavigationView`. Own symbolic icons
+Today, Workouts and Summary are views of the home page: a bottom
+`AdwViewSwitcherBar` with three targets below 600 sp, an
+`AdwViewSwitcher` in the header from 600 sp
+([pages](visualisation.md#pages)). Every other page is pushed onto one
+`AdwNavigationView` over the home page. Own symbolic icons
 for the metrics, the workouts and the Summary (a calendar with lines)
 are in `data/icons/hicolor/symbolic/apps` (drawn for
 Pulsus, AGPL like the app). No logos of Amazfish or the watch maker.

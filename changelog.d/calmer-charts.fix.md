@@ -1,1 +1,0 @@
-Charts no longer make small changes look dramatic: daily values are drawn clearly, the y-axis keeps a sensible minimum range with whole-number ticks, and crowded axis and route labels no longer overlap.

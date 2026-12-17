@@ -51,54 +51,63 @@
   <screenshots>
     <screenshot type="default">
       <caption>Today at a glance</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/today-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/today-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Today at a glance</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/today-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/today-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Steps of the last 30 days against your goal</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/steps-month-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/steps-month-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Steps of the last 30 days against your goal</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/steps-month-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/steps-month-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Resting heart rate in your own normal range</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/heart-rate-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/heart-rate-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Resting heart rate in your own normal range</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/heart-rate-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/heart-rate-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Last night's sleep</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/sleep-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/sleep-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Last night's sleep</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/sleep-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/sleep-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A workout with its route and heart rate</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/workout-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/workout-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A workout with its route and heart rate</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/workout-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/workout-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>The last 7 days, your step goal streak and your records</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/summary-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/summary-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>The last 7 days, your step goal streak and your records</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.2/summary-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/summary-desktop-light.png</image>
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.3.3" date="2026-12-17">
+      <description>
+        <ul>
+          <li>Workouts and Summary are now views next to Today, switched from a bar at the bottom of the phone screen or from the header on a wide window.</li>
+          <li>Short descriptions on the Summary, workout and preferences pages no longer end with a period, as in other GNOME apps.</li>
+          <li>The "No Amazfish Data Found" page no longer promises another try once Watch Health has stopped trying, and Look Again no longer leaves the earlier search running.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.3.2" date="2026-12-15">
       <description>
         <ul>

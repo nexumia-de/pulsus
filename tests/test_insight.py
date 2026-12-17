@@ -131,13 +131,13 @@ def test_week_compares_with_the_four_weeks_before_without_judging():
     lines = {line.title: line for line in insight.week(steps, sleep, resting,
                                                       workouts, TODAY)}
     assert lines["Steps"].value == "11,000"
-    assert lines["Steps"].note == "A day on average, 10% more than in the 4 weeks before."
+    assert lines["Steps"].note == "A day on average, 10% more than in the 4 weeks before"
     assert lines["Sleep"].value == "7 h"
     assert lines["Sleep"].note == \
-        "A night on average, about the same as in the 4 weeks before."
-    assert lines["Resting Heart Rate"].note == "On average over 5 days."
+        "A night on average, about the same as in the 4 weeks before"
+    assert lines["Resting Heart Rate"].note == "On average over 5 days"
     assert lines["Workouts"].value == "2 workouts, 1 h"
-    assert lines["Workouts"].note == "0.5 a week in the 4 weeks before."
+    assert lines["Workouts"].note == "0.5 a week in the 4 weeks before"
     for line in lines.values():
         assert not any(word in line.note.lower() for word in ("good", "bad", "should"))
     assert insight.week({}, {}, {}, [], TODAY) == []

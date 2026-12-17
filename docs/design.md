@@ -4,7 +4,7 @@ title: Visual design
 description: Stock libadwaita with Pulsus's pulse-red accent, the chart colours, the screens at 360 px and on the desktop, and the review checklist.
 tags: [design, accent, adaptive, libadwaita]
 resource: ../pulsus/style.css
-generated: { by: claude-code/2.1.318, at: 2026-11-04T19:30:00Z }
+generated: { by: claude-code/2.1.318, at: 2026-12-17T12:00:00Z }
 ---
 
 Pulsus follows the toolkit's [visual design](../../phosh-toolkit/docs/design.md)
@@ -54,4 +54,7 @@ Pulsus, AGPL like the app). No logos of Amazfish or the watch maker.
 The toolkit's checklist, and for Pulsus: no horizontal scrolling at
 360 px, values never wrap inside number rows, every chart has an
 accessible label, icon-only buttons (previous/next day, menu) have
-tooltips and labels, gaps show as gaps.
+tooltips and labels, gaps show as gaps. Single-sentence group
+descriptions and row subtitles (Summary, Workout, Preferences) have no
+trailing period ([P8](../../phosh-toolkit/docs/design.md#page-composition));
+chart summaries for screen readers keep theirs.

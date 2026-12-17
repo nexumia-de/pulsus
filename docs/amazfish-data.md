@@ -125,7 +125,11 @@ A file monitor on the folder takes a new snapshot 3 s after Amazfish
 stopped writing, and again when the window comes back to the front
 (`data/source.py`). If the very first snapshot meets a write, the window
 shows its "no data" page with a note that Amazfish is saving data, and
-Today once the retry succeeds. Older Amazfish versions lack some tables;
+Today once the retry succeeds. The note follows `Source.error`: once the
+five tries are used up it says "Amazfish was saving data during every
+try" and no longer promises a retry. Look Again replaces the `Source`
+and stops the old one first (`Source.stop`: handlers, file monitor and
+retry timer), so two never copy into the same snapshot (#43). Older Amazfish versions lack some tables;
 every query checks first.
 
 When a snapshot fails for another reason (full storage, an unreadable

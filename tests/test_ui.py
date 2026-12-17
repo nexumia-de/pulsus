@@ -628,6 +628,63 @@ def test_first_snapshot_waits_while_amazfish_writes(app, tmp_path):
     window.destroy()
 
 
+def test_missing_page_follows_the_retries(app, tmp_path):
+    """#43: the page shown while the first snapshot waits stops promising
+    a retry once the tries are used up."""
+    import sqlite3
+    from pulsus import demo
+    from pulsus.data.source import TRIES
+    db = demo.create(tmp_path / "amazfish.kexi", days=3)
+    writer = sqlite3.connect(db)
+    writer.execute("BEGIN")
+    writer.execute("INSERT INTO mi_band_activity (timestamp, steps) VALUES (1, 5)")
+    window = new_window(app, db)
+    assert "tries again in a moment" in window._status.get_description()
+    for _ in range(TRIES - 1):
+        GLib.source_remove(window.source._timeout)
+        window.source._on_settled()
+    iterate()
+    assert not window.source.waiting
+    text = window._status.get_description()
+    assert "tries again" not in text
+    assert "Amazfish was saving data during every try" in text
+    writer.rollback()
+    writer.close()
+    window.destroy()
+
+
+def test_look_again_stops_the_old_source(app, tmp_path, monkeypatch):
+    """#43: Look Again replaces the Source; the old one keeps no monitor,
+    no retry and no handler on the window."""
+    import sqlite3
+    from pulsus import demo
+    db = demo.create(tmp_path / "amazfish.kexi", days=3)
+    writer = sqlite3.connect(db)
+    writer.execute("BEGIN")
+    writer.execute("INSERT INTO mi_band_activity (timestamp, steps) VALUES (1, 5)")
+    from pulsus.window import Window
+    old = source.Source(db)
+    assert old._monitors and old._timeout
+    window = Window(app, old, settings.Store())
+    window.present()
+    iterate()
+    monkeypatch.setattr(app, "source", old)
+    monkeypatch.setattr(data, "find_database", lambda: db)
+    window._on_look_again()
+    iterate()
+    assert window.source is not old and app.source is window.source
+    assert not old._monitors and not old._timeout
+    shown = []
+    monkeypatch.setattr(window, "_show_root", lambda: shown.append(True))
+    old.emit("changed")
+    old.error = "gone"
+    assert not shown and "gone" not in window._status.get_description()
+    writer.rollback()
+    writer.close()
+    window.source.stop()
+    window.destroy()
+
+
 def test_no_workouts_says_how_amazfish_downloads_them(app, tmp_path):
     from pulsus import demo, workouts
     db = demo.create(tmp_path / "amazfish.kexi", days=3)

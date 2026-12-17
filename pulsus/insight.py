@@ -173,7 +173,7 @@ def week(steps, sleep_hours, resting, workouts, today, last_night=None):
             continue
         note = _against(recent, earlier, *words)
         tail = f", {note}" if note else f" over {days(len(recent))}"
-        lines.append(Line(title, show(fmean(recent)), f"{per}{tail}.", tail))
+        lines.append(Line(title, show(fmean(recent)), f"{per}{tail}", tail))
     workout_line = _workouts(workouts, today, _first_day(
         steps, sleep_hours, resting, workouts, today))
     return lines + ([workout_line] if workout_line else [])
@@ -201,7 +201,7 @@ def _workouts(workouts, today, first):
     earlier_days = (start - max(first - timedelta(days=1), before)).days
     if earlier_days < stats.BASELINE_MIN_DAYS:
         recent_days = (today - max(first - timedelta(days=1), start)).days
-        return Line("Workouts", value, f"Over {days(recent_days)}.")
+        return Line("Workouts", value, f"Over {days(recent_days)}")
     per_week = round(len(earlier) / (earlier_days / 7), 1)
     return Line("Workouts", value,
-                f"{per_week:g} a week in the {EARLIER_DAYS // 7} weeks before.")
+                f"{per_week:g} a week in the {EARLIER_DAYS // 7} weeks before")

@@ -34,7 +34,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
         zones = Adw.PreferencesGroup(
             title="Heart-Rate Zones",
             description="A workout shows the time in each zone, as a share "
-                        "of your maximum heart rate.")
+                        "of your maximum heart rate")
         self.estimate_row = Adw.SwitchRow(
             title="Estimate From Your Data",
             subtitle="The highest reading Amazfish has stored, single outliers "

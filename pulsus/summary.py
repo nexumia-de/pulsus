@@ -25,18 +25,16 @@ def gather(store, step_goal, now=None):
             insight.records(steps, workouts))
 
 
-class SummaryPage(Adw.NavigationPage):
+class SummaryView(Adw.Bin):
+    """A view of the home page (pulsus/home.py), filled by refresh()."""
+
     def __init__(self, window):
-        super().__init__(title="Summary", tag="summary")
+        super().__init__()
         self.window = window
-        toolbar = Adw.ToolbarView()
-        toolbar.add_top_bar(Adw.HeaderBar())
         self.page = Adw.PreferencesPage()
-        toolbar.set_content(self.page)
-        self.set_child(toolbar)
+        self.set_child(self.page)
         self.groups = []
         self.records, self.record_rows = [], {}
-        self.refresh()
 
     def _group(self, title, description=""):
         group = Adw.PreferencesGroup(title=title, description=description)

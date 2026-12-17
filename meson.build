@@ -19,6 +19,7 @@ python.install_sources(
   'pulsus/card.py',
   'pulsus/charts.py',
   'pulsus/demo.py',
+  'pulsus/home.py',
   'pulsus/insight.py',
   'pulsus/kinds.py',
   'pulsus/main.py',

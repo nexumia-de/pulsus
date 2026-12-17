@@ -24,6 +24,7 @@ class Window(Adw.ApplicationWindow):
         self.toasts = Adw.ToastOverlay(child=self.nav)
         self.set_content(self.toasts)
         self.today = None
+        self.home = None
         source.connect("changed", self._on_changed)
         source.connect("notify::error", self._on_error)
         # Back in front: Amazfish may have synced meanwhile.
@@ -36,8 +37,6 @@ class Window(Adw.ApplicationWindow):
 
     def menu_model(self):
         menu = Gio.Menu()
-        menu.append("Summary", "app.show-summary")
-        menu.append("Workouts", "app.show-workouts")
         menu.append("Preferences", "app.preferences")
         menu.append("Report a Problem…", "app.report-problem")
         menu.append(f"About {NAME}", "app.about")
@@ -45,11 +44,12 @@ class Window(Adw.ApplicationWindow):
 
     def _show_root(self):
         if self.source.found:
-            from pulsus.today import TodayPage
-            self.today = TodayPage(self)
-            self.nav.replace([self.today])
+            from pulsus.home import HomePage
+            self.home = HomePage(self)
+            self.today = self.home.today
+            self.nav.replace([self.home])
         else:
-            self.today = None
+            self.home = self.today = None
             self.nav.replace([self._missing_page()])
 
     def _missing_page(self):
@@ -147,25 +147,24 @@ class Window(Adw.ApplicationWindow):
             return
         from pulsus.metric import MetricPage
         if not on_top:
-            self.nav.pop_to_page(self.today)
+            self.show_today()
         self.nav.push(MetricPage(self, BY_ID[metric_id], day or self._day(), range_id))
 
-    def show_workouts(self):
-        if not self.source.found:
+    def _show_view(self, name):
+        """One of the home page's views, with nothing pushed on top."""
+        if self.home is None:
             return
-        from pulsus.workouts import WorkoutsPage
-        visible = self.nav.get_visible_page()
-        if not isinstance(visible, WorkoutsPage):
-            self.nav.pop_to_page(self.today)
-            self.nav.push(WorkoutsPage(self))
+        self.nav.pop_to_page(self.home)
+        self.home.show(name)
+
+    def show_today(self):
+        self._show_view("today")
+
+    def show_workouts(self):
+        self._show_view("workouts")
 
     def show_summary(self):
-        if not self.source.found:
-            return
-        from pulsus.summary import SummaryPage
-        if not isinstance(self.nav.get_visible_page(), SummaryPage):
-            self.nav.pop_to_page(self.today)
-            self.nav.push(SummaryPage(self))
+        self._show_view("summary")
 
     def show_workout(self, workout_id):
         from pulsus.workout.page import WorkoutPage

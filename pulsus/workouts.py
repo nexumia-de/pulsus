@@ -51,17 +51,15 @@ def summary(workout):
     return " · ".join(parts)
 
 
-class WorkoutsPage(Adw.NavigationPage):
+class WorkoutsView(Adw.Bin):
+    """A view of the home page (pulsus/home.py), filled by refresh()."""
+
     def __init__(self, window):
-        super().__init__(title="Workouts", tag="workouts")
+        super().__init__()
         self.window = window
-        toolbar = Adw.ToolbarView()
-        toolbar.add_top_bar(Adw.HeaderBar())
         self.page = Adw.PreferencesPage()
-        toolbar.set_content(self.page)
-        self.set_child(toolbar)
+        self.set_child(self.page)
         self.groups = []
-        self.refresh()
 
     def refresh(self):
         for group in self.groups:

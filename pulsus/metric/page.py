@@ -23,6 +23,8 @@ OPENS_ON_DAY = {"sleep", "steps", "heart-rate"}
 def first_range(metric, remembered=None):
     """The range a metric page opens with: the one it last showed, else
     what its card on Today shows."""
+    if not isinstance(remembered, str):
+        remembered = None
     range_id = remembered or ("day" if metric.id in OPENS_ON_DAY else "week")
     if range_id not in DAYS or range_id == "day" and metric.id not in DAY_VIEWS:
         return "week"
@@ -165,11 +167,15 @@ class MetricPage(Adw.NavigationPage):
         self.next.set_sensitive(not newest)
         self.previous.set_sensitive(
             span.has_earlier(day, days, store.first_day(), ends=ends))
-        self.newest.set_sensitive(not newest)
+        # At the newest period the label only names the days: it takes
+        # no taps but is not dimmed, as it is the bar's information.
+        self.newest.set_can_target(not newest)
+        self.newest.set_focusable(not newest)
         what = "Today" if days == 1 else f"Newest {noun}"
-        self.newest.set_tooltip_text(f"Go to {what}")
-        self.newest.update_property([Gtk.AccessibleProperty.LABEL],
-                                    [f"{self.period.get_label()}. Go to {what}"])
+        self.newest.set_tooltip_text(None if newest else f"Go to {what}")
+        self.newest.update_property(
+            [Gtk.AccessibleProperty.LABEL],
+            [self.period.get_label() + ("" if newest else f". Go to {what}")])
         for button, where in ((self.previous, "Previous"), (self.next, "Next")):
             button.set_tooltip_text(f"{where} {noun}")
             button.update_property([Gtk.AccessibleProperty.LABEL], [f"{where} {noun}"])

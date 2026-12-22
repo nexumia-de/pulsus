@@ -112,3 +112,25 @@ def test_an_earlier_week_names_its_days_in_the_trend():
     assert view.trend.startswith("7 days to 27 Nov:")
     assert view.caption == "Average per day, 21 Nov – 27 Nov"
     assert stats.trend_sentence({}, TODAY, "steps") is None
+
+
+def test_settings_of_the_released_version_still_open(tmp_path):
+    """settings.json as v0.3.3 wrote it (no ranges) and a broken ranges
+    value open; a saved range comes back (#22)."""
+    import json
+    from pulsus.settings import Store
+    path = tmp_path / "settings.json"
+    path.write_text(json.dumps({"version": 1, "account": {
+        "style": "dark", "step_goal": 12000, "max_heart_rate": 181}}))
+    loaded = Store(path).load()
+    assert (loaded.style, loaded.step_goal, loaded.max_heart_rate) == ("dark", 12000, 181)
+    assert loaded.ranges == {}
+    loaded.ranges["sleep"] = "month"
+    Store(path).save(loaded)
+    again = Store(path).load()
+    assert again.ranges == {"sleep": "month"} and again.step_goal == 12000
+    for broken in (None, [], "week", {"sleep": ["day"]}):
+        path.write_text(json.dumps({"version": 1, "account": {"ranges": broken}}))
+        ranges = Store(path).load().ranges
+        assert isinstance(ranges, dict)
+        assert first_range(BY_ID["sleep"], ranges.get("sleep")) in ("day", "week")

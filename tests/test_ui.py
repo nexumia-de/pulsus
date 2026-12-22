@@ -638,20 +638,27 @@ def test_a_picked_day_stays_after_midnight(app, tmp_path, monkeypatch):
 
 def test_metric_pages_step_through_earlier_periods(app, tmp_path):
     """‹ and › at the bottom of a metric page, the date label back to the
-    newest period, the range each page opens with, and Today's linked
-    ‹ | Today | › group (#22)."""
+    newest period, the range each page opens with, and Today's "Go to
+    Today" bar (#22)."""
     from datetime import date, timedelta
-    from pulsus import demo
+    from pulsus import demo, text
     from pulsus.metric import span
     window = new_window(app, demo.create(tmp_path / "amazfish.kexi", days=40))
     today = window.today
-    assert not today.to_today.get_sensitive()
+    assert not today.to_today_bar.get_revealed()
+    assert today.previous.get_parent().has_css_class("linked")
     today.previous.emit("clicked")
     today.previous.emit("clicked")
-    assert today.to_today.get_sensitive()
+    assert today.to_today_bar.get_revealed()
+    assert today.title.get_title() == text.short_day(today.day)
     assert today.title.get_subtitle() == f"{today.day:%A}"
+    # Only on the Today view.
+    window.home.show("summary")
+    assert not today.to_today_bar.get_visible()
+    window.home.show("today")
+    assert today.to_today_bar.get_visible()
     today.to_today.emit("clicked")
-    assert today.title.get_title() == "Today" and not today.to_today.get_sensitive()
+    assert today.title.get_title() == "Today" and not today.to_today_bar.get_revealed()
 
     # Sleep opens on the night Today shows.
     today.metric_cards["sleep"].emit("clicked")
@@ -659,7 +666,7 @@ def test_metric_pages_step_through_earlier_periods(app, tmp_path):
     page = visible(window)
     assert page.range_id == "day" and page.day == date.today()
     assert page.period.get_label() == "Today"
-    assert not page.next.get_sensitive() and not page.newest.get_sensitive()
+    assert not page.next.get_sensitive() and not page.newest.get_can_target()
     page.previous.emit("clicked")
     assert page.day == date.today() - timedelta(days=1)
     assert page.period.get_label() == "Yesterday" and page.next.get_sensitive()
@@ -669,7 +676,7 @@ def test_metric_pages_step_through_earlier_periods(app, tmp_path):
     iterate()
     newest = span.anchor(page.day, 7, ends=page.metric.ends) == date.today()
     assert page.next.get_sensitive() != newest
-    assert page.newest.get_sensitive() != newest
+    assert page.newest.get_can_target() != newest
     page.range_buttons["day"].set_active(True)
     iterate()
     assert page.period.get_label() == "Yesterday"
@@ -684,7 +691,7 @@ def test_metric_pages_step_through_earlier_periods(app, tmp_path):
     iterate()
     assert page.period.get_label() != label
     assert page.period.get_label() in page.caption.get_label()
-    assert page.newest.get_sensitive() and page.next.get_sensitive()
+    assert page.newest.get_can_target() and page.next.get_sensitive()
     page.next.emit("clicked")
     iterate()
     assert page.day == date.today() and page.period.get_label() == label

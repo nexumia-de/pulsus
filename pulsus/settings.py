@@ -22,6 +22,11 @@ class Settings:
     # "month" or "year" (#22).
     ranges: dict = field(default_factory=dict)
 
+    def __post_init__(self):
+        # A hand-edited or broken value must not stop every metric page.
+        if not isinstance(self.ranges, dict):
+            self.ranges = {}
+
 
 def config_dir():
     return app_dir("config", "pulsus")

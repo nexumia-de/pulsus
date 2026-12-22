@@ -1,1 +1,0 @@
-Metric pages have a bar at the bottom to go to the day, week, month or year before; Sleep, Steps and Resting Heart Rate open on the day, each page remembers its last range, and Today offers Go to Today while it shows another day.

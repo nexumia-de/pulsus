@@ -42,7 +42,11 @@ def iterate(times=20):
 
 
 def visible(window):
-    return window.nav.get_visible_page()
+    """The page on top, or the view shown if that is the home page."""
+    page = window.nav.get_visible_page()
+    if window.home is not None and page is window.home:
+        return page.stack.get_visible_child()
+    return page
 
 
 def new_window(app, path):
@@ -56,15 +60,15 @@ def new_window(app, path):
 def test_today_metrics_and_workouts(app, demo_db, tmp_path):
     from pulsus.metric import RANGES, MetricPage
     from pulsus.preferences import PreferencesDialog
-    from pulsus.today import TodayPage
+    from pulsus.today import TodayView
     from pulsus.workout.page import WorkoutPage
-    from pulsus.workouts import WorkoutsPage
+    from pulsus.workouts import WorkoutsView
 
     db = tmp_path / "amazfish.kexi"
     shutil.copy(demo_db, db)
     window = new_window(app, db)
     today = visible(window)
-    assert isinstance(today, TodayPage)
+    assert isinstance(today, TodayView)
     for metric in METRICS:
         card = today.metric_cards[metric.id]
         assert card.get_parent().get_visible(), metric.id
@@ -88,6 +92,9 @@ def test_today_metrics_and_workouts(app, demo_db, tmp_path):
             assert page.headline.get_label() and page.headline.get_label() != "No Data", \
                 (metric.id, range_name)
             assert page.chart.series is not None and page.chart.series.summary
+            # The line is named (#24).
+            assert ("Line: 7-day average" in page.hint.get_label()) == \
+                page.chart.series.has_average(), (metric.id, range_name)
         window.nav.pop()
         iterate()
 
@@ -102,7 +109,7 @@ def test_today_metrics_and_workouts(app, demo_db, tmp_path):
     today.workout_card.emit("clicked")
     iterate()
     workouts = visible(window)
-    assert isinstance(workouts, WorkoutsPage)
+    assert isinstance(workouts, WorkoutsView)
     latest = window.source.store.workouts(limit=1)[0]
     window.show_workout(latest.id)
     iterate()
@@ -112,23 +119,35 @@ def test_today_metrics_and_workouts(app, demo_db, tmp_path):
     # the zones from the stored minutes.
     assert page.route is None and page.splits is None
     assert page.zones is not None
-    window.nav.pop_to_page(today)
+    window.nav.pop_to_page(window.home)
 
     # Summary: from the card, with streak, the week and records; a
     # record opens its workout.
-    from pulsus.summary import SummaryPage
+    from pulsus.summary import SummaryView
     assert "streak" in today.summary_card.unit.get_label()
     today.summary_card.emit("clicked")
     iterate()
     summary = visible(window)
-    assert isinstance(summary, SummaryPage)
+    assert isinstance(summary, SummaryView)
     titles = [g.get_title() for g in summary.groups]
     assert titles == ["Last 7 Days", "Step Goal Streak", "Records"]
-    window.nav.pop_to_page(today)
+    # Most Steps in a Day opens that day's steps; back is the Summary (#25).
+    most = next(r for r in summary.records if r.metric == "steps")
+    summary.record_rows[most.title].emit("activated")
+    iterate()
+    steps_day = visible(window)
+    assert isinstance(steps_day, MetricPage)
+    assert (steps_day.metric.id, steps_day.day, steps_day.range_id) == \
+        ("steps", most.when, "day")
+    assert window.nav.get_previous_page(steps_day) is window.home
+    window.nav.pop()
+    iterate()
+    assert visible(window) is summary
+    window.nav.pop_to_page(window.home)
     app.activate_action("show-summary")
     iterate()
-    assert isinstance(visible(window), SummaryPage)
-    window.nav.pop_to_page(today)
+    assert isinstance(visible(window), SummaryView)
+    window.nav.pop_to_page(window.home)
 
     # About: the troubleshooting page says what the database holds.
     app.activate_action("about")
@@ -145,6 +164,144 @@ def test_today_metrics_and_workouts(app, demo_db, tmp_path):
     window.destroy()
 
 
+def test_design_polish(app, demo_db, tmp_path):
+    """Range slots, card heights, the Summary icon and the sparklines'
+    days (#27)."""
+    from datetime import date, timedelta
+    from pulsus.metric import RANGES
+    from pulsus.metric.page import HINT
+    db = tmp_path / "amazfish.kexi"
+    shutil.copy(demo_db, db)
+    window = new_window(app, db)
+    today = visible(window)
+    assert not today.cards.get_homogeneous()
+    icon = today.summary_card.get_child().get_first_child().get_first_child()
+    assert icon.get_icon_name() == "pulsus-summary-symbolic"
+    steps = today.metric_cards["steps"]
+    first = date.today() - timedelta(days=6)
+    assert (steps.spark_first.get_label(), steps.spark_last.get_label()) == \
+        (f"{first:%a}", "Today")
+    assert steps.spark_days.get_visible()
+    assert not today.workout_card.spark_days.get_visible()
+    today.previous.emit("clicked")
+    iterate()
+    yesterday = date.today() - timedelta(days=1)
+    assert steps.spark_last.get_label() == f"{yesterday:%a}"
+    today.next.emit("clicked")
+    iterate()
+
+    # Four slots on every metric page; PAI's Day is there but off.
+    for metric in METRICS:
+        window.show_metric(metric.id, date.today())
+        iterate()
+        page = visible(window)
+        ranges = page.range_buttons["week"].get_parent()
+        assert ranges.has_css_class("pulsus-ranges")
+        buttons = list(_children(ranges))
+        assert [b.get_label() for b in buttons] == [r[1] for r in RANGES]
+        if metric.id == "pai":
+            assert "day" not in page.range_buttons
+            assert not page.no_day.get_sensitive()
+            assert page.no_day.get_tooltip_text() == "PAI has no day view"
+        else:
+            assert page.no_day is None
+            assert all(b.get_sensitive() for b in buttons)
+        assert page.hint.get_label().startswith(HINT)
+        # The CSS gives every range button the 44 px touch target.
+        assert all(b.measure(Gtk.Orientation.VERTICAL, -1)[0] >= 44 for b in buttons)
+        window.nav.pop()
+        iterate()
+    window.destroy()
+
+
+@pytest.mark.parametrize("width, narrow", [(360, True), (1000, False)])
+def test_workouts_and_summary_are_views_beside_today(app, demo_db, tmp_path, width, narrow):
+    """#23: Today, Workouts and Summary are peer views, switched from a bar
+    at the bottom on a phone and from the header when wide; not in the
+    menu any more. The day arrows belong to Today only."""
+    from pulsus.window import Window
+    db = tmp_path / "amazfish.kexi"
+    shutil.copy(demo_db, db)
+    window = Window(app, source.Source(db, watch=False), settings.Store())
+    window.set_default_size(width, 700)
+    window.present()
+    iterate()
+    home = window.home
+    assert home.bar.get_reveal() == narrow
+    assert (home.header.get_title_widget() is home.switcher) == (not narrow)
+    assert home.wide_day.get_visible() == (not narrow)
+    assert home.day_controls.get_visible()
+    menu = window.menu_model()
+    actions = [menu.get_item_attribute_value(i, "action", None).get_string()
+               for i in range(menu.get_n_items())]
+    assert "app.show-workouts" not in actions and "app.show-summary" not in actions
+    # Summary and Workouts are filled when first shown.
+    assert not home.summary.groups and not home.workouts.groups
+    home.show("workouts")
+    iterate()
+    assert home.workouts.groups and not home.day_controls.get_visible()
+    assert home.get_title() == "Workouts"
+    # A workout is pushed over the view; back returns to it.
+    latest = window.source.store.workouts(limit=1)[0]
+    window.show_workout(latest.id)
+    iterate()
+    window.nav.pop()
+    iterate()
+    assert visible(window) is home.workouts
+    app.activate_action("show-summary")
+    iterate()
+    assert visible(window) is home.summary and home.summary.groups
+    # The banner's button shows its day on Today, from any view.
+    window.today.newest.last = window.source.store.last_sample()
+    window.today.show_newest()
+    iterate()
+    assert visible(window) is window.today and home.day_controls.get_visible()
+    window.destroy()
+
+
+@pytest.mark.parametrize("width, columns, text", [(360, 1, 1), (600, 1, 1), (720, 2, 1),
+                                                  (1000, 2, 1), (1000, 1, 1.5), (1100, 2, 1.5)])
+def test_today_cards_fit_their_text_at_every_width(app, demo_db, tmp_path, request, width,
+                                                   columns, text):
+    """One column on a phone, two from a phone in landscape on, and no card
+    taller than its content (#58: at 600–850 px a card kept the height of
+    its text wrapped at its natural width). With large text the breakpoint
+    moves with it (sp) and the columns stay equal although the cards'
+    minimum widths differ."""
+    from pulsus.window import Window
+    db = tmp_path / "amazfish.kexi"
+    shutil.copy(demo_db, db)
+    gtk_settings = Gtk.Settings.get_default()
+    dpi = gtk_settings.get_property("gtk-xft-dpi")
+    request.addfinalizer(lambda: gtk_settings.set_property("gtk-xft-dpi", dpi))
+    gtk_settings.set_property("gtk-xft-dpi", int(96 * 1024 * text))
+    window = Window(app, source.Source(db, watch=False), settings.Store())
+    window.set_default_size(width, 700)
+    window.present()
+    iterate()
+    today = visible(window)
+    rows = {}
+    for child in _children(today.cards):
+        if child.get_visible():
+            top = child.compute_bounds(today.cards)[1].get_y()
+            rows.setdefault(round(top), []).append(child)
+    assert max(len(row) for row in rows.values()) == columns
+    for row in rows.values():
+        widths = {child.get_width() for child in row}
+        assert max(widths) - min(widths) <= 1
+        content = max(child.measure(Gtk.Orientation.VERTICAL, child.get_width())[1]
+                      for child in row)
+        assert row[0].get_height() == content, [c.get_child().title for c in row]
+    window.destroy()
+
+
+def _children(widget):
+    child = widget.get_first_child()
+    while child is not None:
+        yield child
+        child = child.get_next_sibling()
+
+
 def test_workout_with_a_track_shows_route_zones_and_kilometres(app, tmp_path):
     from pulsus import demo
     from pulsus.preferences import PreferencesDialog
@@ -158,8 +315,9 @@ def test_workout_with_a_track_shows_route_zones_and_kilometres(app, tmp_path):
     assert page.route is not None and "Route of about" in page.route.summary
     assert page.splits is not None
     highest = window.source.store.highest_heart_rate()
-    assert f"{highest} bpm" in page.zones.get_description()
-    assert "estimate" in page.zones.get_description()
+    assert page.zones.get_description() == (
+        f"Time in each zone, as a share of your maximum heart rate: {highest} bpm, "
+        "estimated from your highest reading. You can set your own in Preferences.")
     window.nav.pop()
 
     # An own maximum heart rate replaces the estimate and is kept.
@@ -171,7 +329,8 @@ def test_workout_with_a_track_shows_route_zones_and_kilometres(app, tmp_path):
     assert settings.Store().load().max_heart_rate == 190
     window.show_workout(latest.id)
     iterate()
-    assert "190 bpm (set in Preferences)" in visible(window).zones.get_description()
+    assert visible(window).zones.get_description().endswith(
+        "maximum heart rate: 190 bpm, set in Preferences.")
     dialog.estimate_row.set_active(True)
     iterate()
     assert settings.Store().load().max_heart_rate == 0
@@ -261,6 +420,113 @@ def test_a_failed_snapshot_shows_a_banner_with_try_again(app, tmp_path):
     assert not banner.get_revealed()
     assert not banner.get_button_label()
     assert "could read" not in window.today.status.get_label()
+    window.destroy()
+
+
+def _sync_now(window, db, at=None):
+    """Amazfish stores a minute (from now, or `at`) and Watch Health takes
+    a snapshot."""
+    import sqlite3
+    import time
+    con = sqlite3.connect(db)
+    con.execute("INSERT INTO mi_band_activity (timestamp, steps, heartrate, raw_kind) "
+                "VALUES (?, 5, 70, 1)", (int(at.timestamp() if at else time.time()),))
+    con.commit()
+    con.close()
+    window.source.refresh()
+    iterate()
+
+
+def test_old_data_banner_shows_the_newest_day_and_a_sync_moves_on(app, tmp_path, monkeypatch):
+    """#26: data three days old. The banner names the newest day and
+    shows it; a sync says so and moves Today back to today."""
+    from datetime import date, datetime, timedelta
+    from pulsus import demo, text
+    db = demo.create(tmp_path / "amazfish.kexi", now=datetime.now() - timedelta(days=3),
+                     days=20)
+    window = new_window(app, db)
+    toasts = []
+    monkeypatch.setattr(window, "toast", toasts.append)
+    today, banner = window.today, window.today.banner
+    newest = window.source.store.last_sample().date()
+    assert newest == date.today() - timedelta(days=3)
+    assert banner.get_revealed()
+    assert banner.get_title() == (f"Newest data from Amazfish: {text.day(newest)}. "
+                                  "Open Amazfish to sync the watch.")
+    assert banner.get_button_label() == f"Show {text.short_day(newest)}"
+    banner.emit("button-clicked")
+    iterate()
+    assert today.day == newest
+    assert today.metric_cards["steps"].value.get_label() != "–"
+    assert banner.get_revealed()            # still old data
+    assert not banner.get_button_label()    # already on that day
+    window._on_changed()                    # a snapshot without new data
+    assert today.day == newest and not toasts
+    _sync_now(window, db)
+    assert toasts == ["New data from Amazfish"]
+    assert today.day == date.today()
+    assert today.title.get_title() == "Today"
+    assert not banner.get_revealed()
+    _sync_now(window, db)                   # fresh data: no toast
+    assert toasts == ["New data from Amazfish"]
+    window.destroy()
+
+
+def test_a_sync_keeps_a_day_picked_after_the_banner(app, tmp_path, monkeypatch):
+    from datetime import datetime, timedelta
+    from pulsus import demo
+    db = demo.create(tmp_path / "amazfish.kexi", now=datetime.now() - timedelta(days=3),
+                     days=20)
+    window = new_window(app, db)
+    toasts = []
+    monkeypatch.setattr(window, "toast", toasts.append)
+    window.today.banner.emit("button-clicked")
+    window.today.previous.emit("clicked")
+    picked = window.today.day
+    assert window.today.banner.get_button_label()   # back to the newest day
+    _sync_now(window, db)
+    assert toasts == ["New data from Amazfish"]
+    assert window.today.day == picked
+    window.destroy()
+
+
+def test_a_sync_in_parts_makes_one_toast(app, tmp_path, monkeypatch):
+    """Amazfish writes a long sync in parts, each a snapshot: the first
+    part (still old) and the rest make one toast, and Today follows."""
+    from datetime import date, datetime, timedelta
+    from pulsus import demo
+    db = demo.create(tmp_path / "amazfish.kexi", now=datetime.now() - timedelta(days=3),
+                     days=20)
+    window = new_window(app, db)
+    shown = []
+    monkeypatch.setattr(window.toasts, "add_toast", shown.append)
+    window.today.banner.emit("button-clicked")
+    _sync_now(window, db, at=datetime.now() - timedelta(days=2))
+    assert window.today.day == date.today() - timedelta(days=2)
+    _sync_now(window, db)
+    assert [toast.get_title() for toast in shown] == ["New data from Amazfish"]
+    assert window.today.day == date.today()
+    window.destroy()
+
+
+def test_no_data_at_all_has_a_banner_without_a_button(app, tmp_path, monkeypatch):
+    import sqlite3
+    from pulsus import demo
+    db = demo.create(tmp_path / "amazfish.kexi", days=20)
+    con = sqlite3.connect(db)
+    con.execute("DELETE FROM mi_band_activity")
+    con.commit()
+    con.close()
+    window = new_window(app, db)
+    toasts = []
+    monkeypatch.setattr(window, "toast", toasts.append)
+    banner = window.today.banner
+    assert banner.get_revealed()
+    assert banner.get_title().startswith("Amazfish has no data from the watch yet.")
+    assert not banner.get_button_label()
+    _sync_now(window, db)
+    assert toasts == ["New data from Amazfish"]
+    assert not banner.get_revealed()
     window.destroy()
 
 
@@ -488,7 +754,64 @@ def test_first_snapshot_waits_while_amazfish_writes(app, tmp_path):
     GLib.source_remove(window.source._timeout)
     window.source._on_settled()
     iterate()
-    assert visible(window).get_tag() == "today"
+    assert visible(window) is window.today
+    window.destroy()
+
+
+def test_missing_page_follows_the_retries(app, tmp_path):
+    """#43: the page shown while the first snapshot waits stops promising
+    a retry once the tries are used up."""
+    import sqlite3
+    from pulsus import demo
+    from pulsus.data.source import TRIES
+    db = demo.create(tmp_path / "amazfish.kexi", days=3)
+    writer = sqlite3.connect(db)
+    writer.execute("BEGIN")
+    writer.execute("INSERT INTO mi_band_activity (timestamp, steps) VALUES (1, 5)")
+    window = new_window(app, db)
+    assert "tries again in a moment" in window._status.get_description()
+    for _ in range(TRIES - 1):
+        GLib.source_remove(window.source._timeout)
+        window.source._on_settled()
+    iterate()
+    assert not window.source.waiting
+    text = window._status.get_description()
+    assert "tries again" not in text
+    assert "Amazfish was saving data during every try" in text
+    writer.rollback()
+    writer.close()
+    window.destroy()
+
+
+def test_look_again_stops_the_old_source(app, tmp_path, monkeypatch):
+    """#43: Look Again replaces the Source; the old one keeps no monitor,
+    no retry and no handler on the window."""
+    import sqlite3
+    from pulsus import demo
+    db = demo.create(tmp_path / "amazfish.kexi", days=3)
+    writer = sqlite3.connect(db)
+    writer.execute("BEGIN")
+    writer.execute("INSERT INTO mi_band_activity (timestamp, steps) VALUES (1, 5)")
+    from pulsus.window import Window
+    old = source.Source(db)
+    assert old._monitors and old._timeout
+    window = Window(app, old, settings.Store())
+    window.present()
+    iterate()
+    monkeypatch.setattr(app, "source", old)
+    monkeypatch.setattr(data, "find_database", lambda: db)
+    window._on_look_again()
+    iterate()
+    assert window.source is not old and app.source is window.source
+    assert not old._monitors and not old._timeout
+    shown = []
+    monkeypatch.setattr(window, "_show_root", lambda: shown.append(True))
+    old.emit("changed")
+    old.error = "gone"
+    assert not shown and "gone" not in window._status.get_description()
+    writer.rollback()
+    writer.close()
+    window.source.stop()
     window.destroy()
 
 
@@ -504,7 +827,7 @@ def test_no_workouts_says_how_amazfish_downloads_them(app, tmp_path):
     window.show_workouts()
     iterate()
     page = visible(window)
-    assert isinstance(page, workouts.WorkoutsPage)
+    assert isinstance(page, workouts.WorkoutsView)
     status = page.groups[0].get_first_child()
     found = []
 
@@ -532,7 +855,7 @@ def test_without_a_database(app, monkeypatch, tmp_path):
     demo.create(tmp_path / data.LOCATIONS[0], days=3)
     window._on_look_again()
     iterate()
-    assert visible(window).get_tag() == "today"
+    assert visible(window) is window.today
     window.destroy()
 
 

@@ -1,5 +1,5 @@
 project('pulsus',
-  version: '0.3.1',
+  version: '0.3.3',
   meson_version: '>= 1.0',
   license: 'AGPL-3.0-or-later',
 )
@@ -15,13 +15,16 @@ pythondir = python.get_install_dir()
 python.install_sources(
   'pulsus/__init__.py',
   'pulsus/__main__.py',
+  'pulsus/axes.py',
   'pulsus/card.py',
   'pulsus/charts.py',
   'pulsus/demo.py',
+  'pulsus/home.py',
   'pulsus/insight.py',
   'pulsus/kinds.py',
   'pulsus/main.py',
   'pulsus/metrics.py',
+  'pulsus/newest.py',
   'pulsus/preferences.py',
   'pulsus/settings.py',
   'pulsus/stats.py',

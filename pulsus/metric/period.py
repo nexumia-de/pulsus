@@ -10,7 +10,7 @@ from statistics import fmean
 
 from pulsus import stats, text
 from pulsus.charts import Series
-from pulsus.metric.view import View, axis, daily_values, with_unit
+from pulsus.metric.view import View, axis, daily_values, scale, with_unit
 
 
 def goal_of(metric, step_goal):
@@ -31,7 +31,7 @@ def _year_series(metric, daily, first, days, goal):
                   describe=lambda x, y: f"Week of {text.short_day(starts[x])}: "
                                         f"{metric.format(y)}",
                   x_labels=[(w, f"{s:%b}") for w, _, s in weeks if s.day <= 7],
-                  goal=goal)
+                  goal=goal, **scale(metric))
 
 
 def _day_series(metric, daily, first, day, days, goal, so_far, today):
@@ -54,7 +54,7 @@ def _day_series(metric, daily, first, day, days, goal, so_far, today):
                     y_format=lambda v: axis(metric, v), describe=describe,
                     x_labels=[(n, text.short_day(span[n]))
                               for n in range(0, len(span), 1 if days <= 7 else 7)],
-                    goal=goal, partial=partial)
+                    goal=goal, partial=partial, **scale(metric))
     if metric.style == "dots":
         mean = stats.rolling_mean(daily, span)
         series.average = [(n, mean.get(d)) for n, d in enumerate(span)]

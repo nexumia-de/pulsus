@@ -77,7 +77,7 @@ class WorkoutPage(Adw.NavigationPage):
             values = [v for _, v in readings]
             chart.set_series(Series(
                 readings, "line", 0, length, slots=False, gap=180,
-                y_format=lambda v: f"{v:g}",
+                y_format=lambda v: f"{v:g}", y_span=20, y_digits=0,
                 describe=lambda x, y: f"{int(x // 60)} min: {y} bpm",
                 x_labels=[(t, f"{t // 60} min") for t in range(0, int(length) + 1, step)],
                 summary=f"Heart rate during the workout, {min(values)} to "
@@ -110,13 +110,12 @@ class WorkoutPage(Adw.NavigationPage):
         if not readings or not maximum:
             return None
         found, below = zones.time_in_zones(readings, maximum)
-        source = "set in Preferences" if own else \
-            "the highest reading Amazfish has stored, single outliers ignored, " \
-            "an estimate; set your own in Preferences"
+        source = "set in Preferences." if own else \
+            "estimated from your highest reading. You can set your own in Preferences."
         group = Adw.PreferencesGroup(
             title="Heart-Rate Zones",
-            description=f"Minutes in each tenth of your maximum heart rate of "
-                        f"{maximum} bpm ({source}).")
+            description=f"Time in each zone, as a share of your maximum heart "
+                        f"rate: {maximum} bpm, {source}")
         total = len(readings)
         for zone in reversed(found):
             row = _row(f"Zone {zone.number}", text.duration(timedelta(minutes=zone.minutes)),
@@ -138,7 +137,7 @@ class WorkoutPage(Adw.NavigationPage):
             return None
         group = Adw.PreferencesGroup(
             title="Kilometres",
-            description="From the GPS track; pauses count.")
+            description="From the GPS track; pauses count")
         for n, (metres, seconds) in enumerate(parts, 1):
             took = text.minutes_seconds(seconds)
             if metres >= 1000:

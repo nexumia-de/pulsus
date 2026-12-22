@@ -17,15 +17,17 @@ class Window(Adw.ApplicationWindow):
                          default_height=700, title=NAME)
         # Breakpoints need a minimum size (phosh-toolkit adaptive rules).
         self.set_size_request(360, 294)
-        self.source = source
+        self.source = None
+        self._handlers = []
         self.settings_store = settings_store
         self.settings = settings_store.load()
         self.nav = Adw.NavigationView()
         self.toasts = Adw.ToastOverlay(child=self.nav)
         self.set_content(self.toasts)
         self.today = None
-        source.connect("changed", self._on_changed)
-        source.connect("notify::error", self._on_error)
+        self.home = None
+        self._status = None
+        self._use(source)
         # Back in front: Amazfish may have synced meanwhile.
         self.connect("notify::is-active", self._on_active)
         # Past midnight Today also moves on while the window stays in front
@@ -36,20 +38,31 @@ class Window(Adw.ApplicationWindow):
 
     def menu_model(self):
         menu = Gio.Menu()
-        menu.append("Summary", "app.show-summary")
-        menu.append("Workouts", "app.show-workouts")
         menu.append("Preferences", "app.preferences")
         menu.append("Report a Problem…", "app.report-problem")
         menu.append(f"About {NAME}", "app.about")
         return menu
 
+    def _use(self, source):
+        """Follow `source`; a replaced one stops watching, so two never copy
+        into the same snapshot (#43)."""
+        if self.source is not None:
+            for handler in self._handlers:
+                self.source.disconnect(handler)
+            self.source.stop()
+        self.source = source
+        self._handlers = [source.connect("changed", self._on_changed),
+                          source.connect("notify::error", self._on_error)]
+
     def _show_root(self):
         if self.source.found:
-            from pulsus.today import TodayPage
-            self.today = TodayPage(self)
-            self.nav.replace([self.today])
+            from pulsus.home import HomePage
+            self.home = HomePage(self)
+            self.today = self.home.today
+            self.nav.replace([self.home])
         else:
-            self.today = None
+            self.home = self.today = None
+            self._status = None
             self.nav.replace([self._missing_page()])
 
     def _missing_page(self):
@@ -63,15 +76,14 @@ class Window(Adw.ApplicationWindow):
         toolbar.add_top_bar(header)
         paths = "\n".join(GLib.markup_escape_text(str(p))
                           for p in data.searched_paths())
-        status = Adw.StatusPage(
-            icon_name="pulsus-heart-symbolic", title="No Amazfish Data Found",
-            description="Watch Health shows the data that Amazfish downloads from your "
-                        "watch. Pair your watch in Amazfish and let it sync once.\n\n"
-                        f"<small>Watch Health looked for:\n{paths}</small>")
-        if self.source.error:
-            status.set_description(status.get_description() + "\n\n<small>"
-                                   + GLib.markup_escape_text(self.source.error)
-                                   + "</small>")
+        status = Adw.StatusPage(icon_name="pulsus-heart-symbolic",
+                                title="No Amazfish Data Found")
+        self._missing_text = (
+            "Watch Health shows the data that Amazfish downloads from your "
+            "watch. Pair your watch in Amazfish and let it sync once.\n\n"
+            f"<small>Watch Health looked for:\n{paths}</small>")
+        self._status = status
+        self._update_missing()
         button = Gtk.Button(label="Look Again", halign=Gtk.Align.CENTER)
         button.add_css_class("pill")
         button.add_css_class("suggested-action")
@@ -81,15 +93,24 @@ class Window(Adw.ApplicationWindow):
         page.set_child(toolbar)
         return page
 
+    def _update_missing(self):
+        """The missing page's text with the newest error: it follows the
+        retries instead of keeping the text it was built with (#43)."""
+        text = self._missing_text
+        if self.source.error:
+            text += ("\n\n<small>" + GLib.markup_escape_text(self.source.error)
+                     + "</small>")
+        self._status.set_description(text)
+
     def _on_look_again(self, *_):
         path = data.find_database()
         if path is None:
             self.toast("Still no Amazfish database")
             return
         from pulsus.data.source import Source
-        self.source = Source(path)
-        self.source.connect("changed", self._on_changed)
-        self.source.connect("notify::error", self._on_error)
+        self._use(Source(path))
+        # A window opened later uses it too, not the stopped one.
+        self.get_application().source = self.source
         self._show_root()
 
     def _on_active(self, *_):
@@ -121,6 +142,8 @@ class Window(Adw.ApplicationWindow):
         """A snapshot failed or worked again: Today's banner says so."""
         if self.today is not None:
             self.today.update_status()
+        elif self._status is not None:
+            self._update_missing()
 
     def try_again(self):
         """Today's banner after a failed snapshot."""
@@ -135,39 +158,42 @@ class Window(Adw.ApplicationWindow):
         return [stack.get_item(i) for i in range(stack.get_n_items())]
 
     def toast(self, message):
-        self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(message)))
+        toast = Adw.Toast(title=GLib.markup_escape_text(message))
+        self.toasts.add_toast(toast)
+        return toast
 
     # --- navigation ----------------------------------------------------
 
     def _day(self):
         return self.today.day if self.today is not None else date.today()
 
-    def show_metric(self, metric_id, day=None, range_id=None):
+    def show_metric(self, metric_id, day=None, range_id=None, on_top=False):
         """Without `range_id` the page opens on the range it last showed
-        (#22)."""
+        (#22). `on_top`: push onto the visible page (back returns to it),
+        else onto Today."""
         if not self.source.found or metric_id not in BY_ID:
             return
         from pulsus.metric import MetricPage
-        self.nav.pop_to_page(self.today)
+        if not on_top:
+            self.show_today()
         self.nav.push(MetricPage(self, BY_ID[metric_id], day or self._day(),
                                  range_id or self.settings.ranges.get(metric_id)))
 
-    def show_workouts(self):
-        if not self.source.found:
+    def _show_view(self, name):
+        """One of the home page's views, with nothing pushed on top."""
+        if self.home is None:
             return
-        from pulsus.workouts import WorkoutsPage
-        visible = self.nav.get_visible_page()
-        if not isinstance(visible, WorkoutsPage):
-            self.nav.pop_to_page(self.today)
-            self.nav.push(WorkoutsPage(self))
+        self.nav.pop_to_page(self.home)
+        self.home.show(name)
+
+    def show_today(self):
+        self._show_view("today")
+
+    def show_workouts(self):
+        self._show_view("workouts")
 
     def show_summary(self):
-        if not self.source.found:
-            return
-        from pulsus.summary import SummaryPage
-        if not isinstance(self.nav.get_visible_page(), SummaryPage):
-            self.nav.pop_to_page(self.today)
-            self.nav.push(SummaryPage(self))
+        self._show_view("summary")
 
     def show_workout(self, workout_id):
         from pulsus.workout.page import WorkoutPage

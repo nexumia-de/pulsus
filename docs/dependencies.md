@@ -17,7 +17,7 @@ installs no licence files.
 
 | Module | Version | Licence | Licence files |
 |---|---|---|---|
-| `phosh-toolkit` | tag `v0.10.0` (commit `3cf8d3f`) | GPL-3.0-or-later (own code, same author) | `LICENSE` → `/app/share/licenses/<app id>/phosh-toolkit/` |
+| `phosh-toolkit` | tag `v0.15.0` (commit `8ce45ad`) | GPL-3.0-or-later (own code, same author) | `LICENSE` → `/app/share/licenses/<app id>/phosh-toolkit/` |
 
 Only `lib/phosh_toolkit/` is installed; Pulsus uses `settings`
 (`JsonStore`, `app_dir`), `style` (light/dark)
@@ -59,3 +59,12 @@ instead, which needs no network permission. What is sent: the title and
 text the user typed, the app version and the kind of device
 ([feedback](../../phosh-toolkit/docs/feedback.md#what-is-sent)). Tests
 and screenshots set `PHOSH_TOOLKIT_TEST_KEYRING=memory`.
+
+Today's old-data banner has no button that opens Amazfish (#26): its
+desktop file (`ui/harbour-amazfish-ui.desktop` at `730b542`) declares no
+URI scheme or MIME type, so the OpenURI portal cannot start it, and a
+sandboxed app sees neither the host's applications nor their programs,
+so `Gio.AppInfo` cannot either. Starting it would need
+`--talk-name=org.freedesktop.Flatpak` (`flatpak-spawn --host`), which
+lets the app run any command outside the sandbox; display only does not
+need that.

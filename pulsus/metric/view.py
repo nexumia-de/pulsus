@@ -31,5 +31,11 @@ def axis(metric, value):
     return f"{value:g}"
 
 
+def scale(metric):
+    """The Series fields for the metric's y axis (#24)."""
+    return {"y_span": metric.span, "y_top": metric.top, "y_digits": metric.digits}
+
+
 def with_unit(metric, value):
+    """'7,512 steps', '52 bpm'; sleep's '8 h 16 min' has its units already."""
     return f"{metric.format(value)} {metric.unit}".strip()

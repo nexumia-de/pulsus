@@ -636,6 +636,37 @@ def test_a_picked_day_stays_after_midnight(app, tmp_path, monkeypatch):
     window.destroy()
 
 
+def test_the_newest_week_stays_newest_after_midnight(app, tmp_path, monkeypatch):
+    """A Week opened on yesterday is the newest week (span.anchor); after
+    midnight it moves on with the clock instead of becoming an earlier
+    week (#22, #32)."""
+    import sys
+    from datetime import date, datetime, timedelta
+    from pulsus import demo
+    window = new_window(app, demo.create(tmp_path / "amazfish.kexi", days=40))
+    yesterday = date.today() - timedelta(days=1)
+    window.show_metric("steps", yesterday, "week")
+    iterate()
+    page = visible(window)
+    assert not page.follow and not page.next.get_sensitive()
+    label = page.period.get_label()
+    real = _pass_midnight(monkeypatch)
+    later = datetime.now() + timedelta(days=1)
+
+    class Later(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return later
+
+    for name, module in list(sys.modules.items()):
+        if name.startswith("pulsus") and getattr(module, "datetime", None) is datetime:
+            monkeypatch.setattr(module, "datetime", Later)
+    window._on_clock()
+    assert page.day == real + timedelta(days=1)
+    assert not page.next.get_sensitive() and page.period.get_label() != label
+    window.destroy()
+
+
 def test_metric_pages_step_through_earlier_periods(app, tmp_path):
     """‹ and › at the bottom of a metric page, the date label back to the
     newest period, the range each page opens with, and Today's "Go to

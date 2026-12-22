@@ -58,6 +58,7 @@ class MetricPage(Adw.NavigationPage):
         self.day = day
         # At the newest period the page follows the clock, as Today does.
         self.follow = span.is_newest(day)
+        self.showed_newest = False
         self.range_id = first_range(metric, range_id)
         toolbar = Adw.ToolbarView()
         toolbar.add_top_bar(Adw.HeaderBar())
@@ -140,10 +141,14 @@ class MetricPage(Adw.NavigationPage):
     def _on_range(self, button, range_name):
         if button.get_active() and range_name != self.range_id:
             self.range_id = range_name
+            self.refresh(stay=False)
             settings = self.window.settings
             settings.ranges[self.metric.id] = range_name
-            self.window.settings_store.save(settings)
-            self.refresh()
+            try:
+                self.window.settings_store.save(settings)
+            except OSError:
+                # Only the range the page opens with next time is lost.
+                pass
 
     def _shown_day(self):
         return span.anchor(self.day, DAYS[self.range_id], ends=self.metric.ends)
@@ -152,12 +157,12 @@ class MetricPage(Adw.NavigationPage):
         self.day = span.step(self._shown_day(), DAYS[self.range_id], forward,
                              ends=self.metric.ends)
         self.follow = span.is_newest(self.day)
-        self.refresh()
+        self.refresh(stay=False)
 
     def _on_newest(self, *_):
         self.day = date.today()
         self.follow = True
-        self.refresh()
+        self.refresh(stay=False)
 
     def _update_period_bar(self, store, day):
         days, ends = DAYS[self.range_id], self.metric.ends
@@ -169,6 +174,8 @@ class MetricPage(Adw.NavigationPage):
             span.has_earlier(day, days, store.first_day(), ends=ends))
         # At the newest period the label only names the days: it takes
         # no taps but is not dimmed, as it is the bar's information.
+        if newest and self.newest.has_focus():
+            self.previous.grab_focus()
         self.newest.set_can_target(not newest)
         self.newest.set_focusable(not newest)
         what = "Today" if days == 1 else f"Newest {noun}"
@@ -180,12 +187,20 @@ class MetricPage(Adw.NavigationPage):
             button.set_tooltip_text(f"{where} {noun}")
             button.update_property([Gtk.AccessibleProperty.LABEL], [f"{where} {noun}"])
 
-    def refresh(self):
+    def refresh(self, stay=True):
+        """`stay`: a page that showed the newest period still shows it
+        after the clock moved on (midnight; a week opened on yesterday
+        does not follow the clock otherwise). Steps and range changes
+        pass False."""
         store = self.window.source.store
         if store is None:
             return
-        self.day = date.today() if self.follow else min(self.day, date.today())
+        today = date.today()
+        self.day = today if self.follow else min(self.day, today)
+        if stay and self.showed_newest and not span.is_newest(self._shown_day()):
+            self.day = today
         day = self._shown_day()
+        self.showed_newest = span.is_newest(day)
         self._update_period_bar(store, day)
         if self.range_id == "day":
             view = day_view(store, self.metric, day)

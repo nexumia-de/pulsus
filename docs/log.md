@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-22
+* **Update**: the toolkit pin (manifest, reusable workflows) is `v0.15.0` (`8ce45ad`, was `v0.14.0`), pull request #67: the Flatpak build cache is keyed on the resolved manifest (toolkit #131); the other changes (`downloads`, `images`, `connection_form`) are in modules Pulsus does not use. No call changed.
+
 ## 2026-12-17
 * **Update**: the toolkit pin (manifest, reusable workflows) is `v0.14.0` (`a74da69`, was `v0.10.0`), issue #49: results of `tasks.run` arrive even while slow frames keep redrawing (toolkit #100). No call changed.
 * **Update**: [Pages](visualisation.md#pages) and [screens](design.md#screens) (#23): Today, Workouts and Summary are peer views of a new home page (`pulsus/home.py`, `AdwViewStack`) with an `AdwViewSwitcherBar` at the bottom below 600 sp and an `AdwViewSwitcher` in the header from 600 sp; Summary and Workouts left the main menu (Ctrl+W and the `app.show-*` actions stay). `TodayView`, `WorkoutsView` and `SummaryView` are content widgets; the home page holds the header (title per view, Today's day arrows only on Today, wide with the day shown beside them), the banner and the bar. Workouts and Summary are filled when first shown. The Today cards for Workouts and Summary stay as previews. `tests/test_ui.py` covers the views at 360 and 1000 px. Checked with the demo person at 360×720 (Today, Workouts, Summary) and 1000×700.

@@ -33,8 +33,12 @@ class HomePage(Adw.NavigationPage):
 
         header = Adw.HeaderBar()
         self.day_controls = Gtk.Box(spacing=6)
-        self.day_controls.append(self.today.previous)
-        self.day_controls.append(self.today.next)
+        # Linked, so ‹ reads as a date control and not as Back (#22).
+        days = Gtk.Box()
+        days.add_css_class("linked")
+        days.append(self.today.previous)
+        days.append(self.today.next)
+        self.day_controls.append(days)
         # Wide, the switcher takes the title's place: the day shown
         # stays next to its arrows.
         self.wide_day = Adw.WindowTitle(visible=False)
@@ -58,6 +62,8 @@ class HomePage(Adw.NavigationPage):
         toolbar = Adw.ToolbarView(content=self.stack)
         toolbar.add_top_bar(header)
         toolbar.add_top_bar(self.today.banner)
+        # Above the switcher: "Go to Today" while Today shows another day.
+        toolbar.add_bottom_bar(self.today.to_today_bar)
         self.bar = Adw.ViewSwitcherBar(stack=self.stack)
         toolbar.add_bottom_bar(self.bar)
         content = Adw.BreakpointBin(width_request=360, height_request=294, child=toolbar)
@@ -90,6 +96,7 @@ class HomePage(Adw.NavigationPage):
         self.titles.set_visible_child_name(name)
         self.set_title(self.titles.get_visible_child().get_title())
         self.day_controls.set_visible(name == "today")
+        self.today.to_today_bar.set_visible(name == "today")
         self.wide_day.set_visible(not self.bar.get_reveal())
 
     def refresh(self):

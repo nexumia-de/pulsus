@@ -88,7 +88,12 @@ snapshot or new settings.
   card is as tall as its content (no homogeneous flow box, #27), at every
   width: a breakpoint sets one or two columns and each card asks for its
   column's full width, because `GtkFlowBox` measures a row's height at
-  the cards' natural width (#58). Previous/next day in the header. Showing today, the
+  the cards' natural width (#58). The header's ‹ › are one linked pair, so the ‹ does
+  not read as Back; while another day is shown, a bar above the switcher
+  offers **Go to Today**, in thumb reach. A third Today button in the
+  header did not fit at 360 px (toolkit adaptive rules 5 and 10). The
+  title of a day before yesterday is "6 Dec", its weekday the subtitle
+  (#22). Showing today, the
   page moves on to the new day after midnight (on the next snapshot,
   when the window comes back to the front, or within a minute while it
   stays open); a day picked with ‹ stays (#32). At the bottom when
@@ -121,7 +126,22 @@ snapshot or new settings.
   at the end whose tapped value says "Today, so far: …"; it is in no
   number, trend or normal range (#21). Day views: steps per
   hour, heart rate as 5-minute averages, sleep as a timeline, single
-  readings as dots.
+  readings as dots. A bottom bar `‹  29 Nov – 5 Dec  ›` steps one
+  period of the chosen range (`metric/span.py`): ‹ shows the days just
+  before the ones shown, so periods never overlap, › comes back and
+  ends on the newest period; the label names the days the numbers use
+  (the year when it is not this year) and jumps back to the newest
+  period. A week, month or year that holds the newest complete days
+  (opened on yesterday) is the newest period (`span.anchor`), and a page
+  at the newest period moves on with the clock after midnight, as Today
+  does (#32). › is insensitive at the newest period and the label takes no
+  taps there (not dimmed: it names the days), ‹ is insensitive once
+  the period before would end before the first day Amazfish stored.
+  Taps only, so swipes stay with the navigation view (rule 8). An
+  earlier period's trend names its days ("7 days to 27 Nov: …").
+  Sleep, Steps and Resting Heart Rate open on Day for the day Today
+  shows (what their card shows), the others on Week; after that each
+  page opens on the range it last showed (`Settings.ranges`) (#22).
 - **Summary** (`insight.py`, `summary.py`): a view of the home
   page, also opened from its card on Today. *Last 7 Days*: steps, sleep, resting heart rate
   and workouts of the seven complete days (for sleep, nights: last

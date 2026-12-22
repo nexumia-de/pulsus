@@ -82,7 +82,7 @@ def period_view(store, metric, day, days, step_goal, now=None):
         series = _day_series(metric, daily, first, day, days, goal, so_far, today)
     values = [v for x, v in series.points if v is not None and x != series.partial]
     slots = len(series.points) - (series.partial is not None)
-    period = f"{text.short_day(first)} – {text.short_day(last)}"
+    period = text.period(first, last, today)
     today_text = ""
     if series.partial is not None:
         today_text = f" Today so far: {with_unit(metric, so_far[1])}."
@@ -114,5 +114,8 @@ def period_view(store, metric, day, days, step_goal, now=None):
         rows.append(("Your normal range",
                      f"{metric.format(band[0])}–{with_unit(metric, band[1])}"
                      if band else "after 14 days of data"))
-    trend = "" if year else stats.trend_sentence(daily, last, metric.what) or ""
+    newest = last >= stats.last_complete_day(today, now, metric.ends)
+    lead = "Last 7 days" if newest else f"7 days to {text.short_day(last)}"
+    trend = "" if year else stats.trend_sentence(daily, last, metric.what,
+                                                 lead=lead) or ""
     return View(series, with_unit(metric, average), f"{what}, {period}", trend, rows)

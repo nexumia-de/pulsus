@@ -120,8 +120,12 @@ class Window(Adw.ApplicationWindow):
             self.source.refresh()
 
     def _on_clock(self):
+        # After midnight Today and the metric pages at the newest period
+        # move on to the new day.
         if self.today is not None and self.today.date_changed():
-            self.today.refresh()
+            for page in self._pages():
+                if hasattr(page, "refresh"):
+                    page.refresh()
         return GLib.SOURCE_CONTINUE
 
     def _on_changed(self, *_):
@@ -163,15 +167,17 @@ class Window(Adw.ApplicationWindow):
     def _day(self):
         return self.today.day if self.today is not None else date.today()
 
-    def show_metric(self, metric_id, day=None, range_id="week", on_top=False):
-        """`on_top`: push onto the visible page (back returns to it), else
-        onto Today."""
+    def show_metric(self, metric_id, day=None, range_id=None, on_top=False):
+        """Without `range_id` the page opens on the range it last showed
+        (#22). `on_top`: push onto the visible page (back returns to it),
+        else onto Today."""
         if not self.source.found or metric_id not in BY_ID:
             return
         from pulsus.metric import MetricPage
         if not on_top:
             self.show_today()
-        self.nav.push(MetricPage(self, BY_ID[metric_id], day or self._day(), range_id))
+        self.nav.push(MetricPage(self, BY_ID[metric_id], day or self._day(),
+                                 range_id or self.settings.ranges.get(metric_id)))
 
     def _show_view(self, name):
         """One of the home page's views, with nothing pushed on top."""

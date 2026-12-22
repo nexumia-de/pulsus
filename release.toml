@@ -23,7 +23,7 @@ actions = ["app.show-metric('steps:month')"]
 [[screenshots.shot]]
 name = "heart-rate"
 caption = "Resting heart rate in your own normal range"
-actions = ["app.show-metric('heart-rate')"]
+actions = ["app.show-metric('heart-rate:week')"]
 
 [[screenshots.shot]]
 name = "sleep"

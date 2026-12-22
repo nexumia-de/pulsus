@@ -41,6 +41,8 @@ class TodayView(Adw.Bin):
         self.jumped = None
         self.refreshed_on = None
         self.title = Adw.WindowTitle(title="Today")
+        # Linked in the home page's header, the arrows read as date
+        # controls and not as Back (#22).
         self.previous = Gtk.Button(icon_name="go-previous-symbolic",
                                    tooltip_text="Previous Day")
         self.previous.update_property([Gtk.AccessibleProperty.LABEL], ["Previous Day"])
@@ -48,6 +50,13 @@ class TodayView(Adw.Bin):
         self.next = Gtk.Button(icon_name="go-next-symbolic", tooltip_text="Next Day")
         self.next.update_property([Gtk.AccessibleProperty.LABEL], ["Next Day"])
         self.next.connect("clicked", lambda *_: self.show_day(self.day + timedelta(days=1)))
+        # Back from an earlier day in one tap: a bottom bar in thumb
+        # reach, as a third button would not fit the header at 360 px
+        # (toolkit adaptive rules 5 and 10; #22).
+        self.to_today = Gtk.Button(label="Go to Today", height_request=44)
+        self.to_today.connect("clicked", lambda *_: self.show_day(date.today()))
+        self.to_today_bar = Gtk.ActionBar(revealed=False)
+        self.to_today_bar.set_center_widget(self.to_today)
         self.newest = Newest(window, self.show_newest)
         self.banner = self.newest.banner
 
@@ -133,9 +142,15 @@ class TodayView(Adw.Bin):
         if self.day > today or self.follow:
             self.day = today
         self.refreshed_on = today
-        self.title.set_title(text.day(self.day))
+        # The weekday is the subtitle, not also in the title (#22).
+        title = text.day(self.day, today)
+        if self.day < today - timedelta(days=1):
+            title = text.short_day(self.day) + (
+                f" {self.day.year}" if self.day.year != today.year else "")
+        self.title.set_title(title)
         self.title.set_subtitle("" if self.day == today else f"{self.day:%A}")
         self.next.set_sensitive(self.day < today)
+        self.to_today_bar.set_revealed(self.day < today)
         first = store.first_day()
         self.previous.set_sensitive(first is None or self.day > first)
         since = self.day - timedelta(days=stats.BASELINE_DAYS + 7)

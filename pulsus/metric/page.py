@@ -1,14 +1,36 @@
 """The page of one metric: range buttons, the headline number, a trend
-sentence, the chart, the numbers behind it and how they are made."""
-from gi.repository import Adw, GLib, Gtk
+sentence, the chart, the numbers behind it and how they are made, and a
+bottom bar that steps to the period before or after (#22)."""
+from datetime import date
+
+from gi.repository import Adw, GLib, Gtk, Pango
 
 from pulsus.charts import Chart
+from pulsus.metric import span
 from pulsus.metric.day import DAY_VIEWS, day_view
 from pulsus.metric.period import period_view
 
 # Ranges: id, label, number of days.
 RANGES = (("day", "Day", 1), ("week", "Week", 7), ("month", "Month", 30),
           ("year", "Year", 364))
+DAYS = {r: n for r, _, n in RANGES}
+NOUNS = {r: label for r, label, _ in RANGES}
+# Cards that show one day (or night) open their page on Day; the others
+# show a level that only means something over days (#22).
+OPENS_ON_DAY = {"sleep", "steps", "heart-rate"}
+
+
+def first_range(metric, remembered=None):
+    """The range a metric page opens with: the one it last showed, else
+    what its card on Today shows."""
+    if not isinstance(remembered, str):
+        remembered = None
+    range_id = remembered or ("day" if metric.id in OPENS_ON_DAY else "week")
+    if range_id not in DAYS or range_id == "day" and metric.id not in DAY_VIEWS:
+        return "week"
+    return range_id
+
+
 # Under every chart, on the phone and the desktop (#27).
 HINT = "Tap or click the chart to see a value."
 
@@ -22,17 +44,25 @@ def _label(value, classes=(), **kw):
     return label
 
 
+def _icon_button(icon, tooltip):
+    button = Gtk.Button(icon_name=icon, tooltip_text=tooltip)
+    button.update_property([Gtk.AccessibleProperty.LABEL], [tooltip])
+    return button
+
+
 class MetricPage(Adw.NavigationPage):
-    def __init__(self, window, metric, day, range_id="week"):
+    def __init__(self, window, metric, day, range_id=None):
         super().__init__(title=metric.title, tag=f"metric-{metric.id}")
         self.window = window
         self.metric = metric
         self.day = day
-        if range_id == "day" and metric.id not in DAY_VIEWS:
-            range_id = "week"
-        self.range_id = range_id
+        # At the newest period the page follows the clock, as Today does.
+        self.follow = span.is_newest(day)
+        self.showed_newest = False
+        self.range_id = first_range(metric, range_id)
         toolbar = Adw.ToolbarView()
         toolbar.add_top_bar(Adw.HeaderBar())
+        toolbar.add_bottom_bar(self._period_bar())
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18,
                       margin_top=12, margin_bottom=24, margin_start=12, margin_end=12)
         clamp = Adw.Clamp(maximum_size=760, child=box)
@@ -89,20 +119,93 @@ class MetricPage(Adw.NavigationPage):
         self.range_buttons[self.range_id].set_active(True)
         self.refresh()
 
-    def _on_range(self, button, range_name):
-        if button.get_active():
-            self.range_id = range_name
-            self.refresh()
+    def _period_bar(self):
+        """‹  29 Nov – 5 Dec  ›: taps only, swipes stay with the
+        navigation view (docs/visualisation.md, rule 8)."""
+        self.previous = _icon_button("go-previous-symbolic", "Previous")
+        self.previous.connect("clicked", self._on_step, False)
+        self.next = _icon_button("go-next-symbolic", "Next")
+        self.next.connect("clicked", self._on_step, True)
+        self.period = Gtk.Label(ellipsize=Pango.EllipsizeMode.END)
+        self.period.add_css_class("numeric")
+        self.newest = Gtk.Button(child=self.period, hexpand=True)
+        self.newest.add_css_class("flat")
+        self.newest.connect("clicked", self._on_newest)
+        bar = Gtk.Box(spacing=6)
+        bar.add_css_class("toolbar")
+        bar.add_css_class("pulsus-period-bar")
+        for widget in (self.previous, self.newest, self.next):
+            bar.append(widget)
+        return Adw.Clamp(maximum_size=760, child=bar)
 
-    def refresh(self):
+    def _on_range(self, button, range_name):
+        if button.get_active() and range_name != self.range_id:
+            self.range_id = range_name
+            self.refresh(stay=False)
+            settings = self.window.settings
+            settings.ranges[self.metric.id] = range_name
+            try:
+                self.window.settings_store.save(settings)
+            except OSError:
+                # Only the range the page opens with next time is lost.
+                pass
+
+    def _shown_day(self):
+        return span.anchor(self.day, DAYS[self.range_id], ends=self.metric.ends)
+
+    def _on_step(self, button, forward):
+        self.day = span.step(self._shown_day(), DAYS[self.range_id], forward,
+                             ends=self.metric.ends)
+        self.follow = span.is_newest(self.day)
+        self.refresh(stay=False)
+
+    def _on_newest(self, *_):
+        self.day = date.today()
+        self.follow = True
+        self.refresh(stay=False)
+
+    def _update_period_bar(self, store, day):
+        days, ends = DAYS[self.range_id], self.metric.ends
+        noun = NOUNS[self.range_id]
+        newest = span.is_newest(day)
+        self.period.set_label(span.label(day, days, ends=ends))
+        self.next.set_sensitive(not newest)
+        self.previous.set_sensitive(
+            span.has_earlier(day, days, store.first_day(), ends=ends))
+        # At the newest period the label only names the days: it takes
+        # no taps but is not dimmed, as it is the bar's information.
+        if newest and self.newest.has_focus():
+            self.previous.grab_focus()
+        self.newest.set_can_target(not newest)
+        self.newest.set_focusable(not newest)
+        what = "Today" if days == 1 else f"Newest {noun}"
+        self.newest.set_tooltip_text(None if newest else f"Go to {what}")
+        self.newest.update_property(
+            [Gtk.AccessibleProperty.LABEL],
+            [self.period.get_label() + ("" if newest else f". Go to {what}")])
+        for button, where in ((self.previous, "Previous"), (self.next, "Next")):
+            button.set_tooltip_text(f"{where} {noun}")
+            button.update_property([Gtk.AccessibleProperty.LABEL], [f"{where} {noun}"])
+
+    def refresh(self, stay=True):
+        """`stay`: a page that showed the newest period still shows it
+        after the clock moved on (midnight; a week opened on yesterday
+        does not follow the clock otherwise). Steps and range changes
+        pass False."""
         store = self.window.source.store
         if store is None:
             return
+        today = date.today()
+        self.day = today if self.follow else min(self.day, today)
+        if stay and self.showed_newest and not span.is_newest(self._shown_day()):
+            self.day = today
+        day = self._shown_day()
+        self.showed_newest = span.is_newest(day)
+        self._update_period_bar(store, day)
         if self.range_id == "day":
-            view = day_view(store, self.metric, self.day)
+            view = day_view(store, self.metric, day)
         else:
-            days = dict((r, n) for r, _, n in RANGES)[self.range_id]
-            view = period_view(store, self.metric, self.day, days,
+            view = period_view(store, self.metric, day, DAYS[self.range_id],
                                self.window.settings.step_goal)
         self.headline.set_label(view.headline)
         self.caption.set_label(view.caption)

@@ -1,5 +1,5 @@
 project('pulsus',
-  version: '0.3.3',
+  version: '0.4.0',
   meson_version: '>= 1.0',
   license: 'AGPL-3.0-or-later',
 )

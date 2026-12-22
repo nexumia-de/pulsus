@@ -51,54 +51,64 @@
   <screenshots>
     <screenshot type="default">
       <caption>Today at a glance</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/today-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.4.0/today-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Today at a glance</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/today-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.4.0/today-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Steps of the last 30 days against your goal</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/steps-month-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.4.0/steps-month-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Steps of the last 30 days against your goal</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/steps-month-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.4.0/steps-month-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Resting heart rate in your own normal range</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/heart-rate-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.4.0/heart-rate-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Resting heart rate in your own normal range</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/heart-rate-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.4.0/heart-rate-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Last night's sleep</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/sleep-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.4.0/sleep-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Last night's sleep</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/sleep-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.4.0/sleep-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A workout with its route and heart rate</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/workout-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.4.0/workout-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>A workout with its route and heart rate</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/workout-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.4.0/workout-desktop-light.png</image>
     </screenshot>
     <screenshot>
       <caption>The last 7 days, your step goal streak and your records</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/summary-phone-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.4.0/summary-phone-light.png</image>
     </screenshot>
     <screenshot>
       <caption>The last 7 days, your step goal streak and your records</caption>
-      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.3.3/summary-desktop-light.png</image>
+      <image>https://github.com/nexumia-de/pulsus/releases/download/v0.4.0/summary-desktop-light.png</image>
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.4.0" date="2026-12-22">
+      <description>
+        <ul>
+          <li>Metric pages can go back to an earlier day, week, month or year with the arrows in the bar at the bottom; tap the dates to return to the newest.</li>
+          <li>Sleep, Steps and Resting Heart Rate first open on a single day, and each metric page then opens on the range you chose last.</li>
+          <li>While Today shows another day, Go to Today brings you back.</li>
+          <li>Report a Problem no longer gets stuck at "Sending…" on a busy phone.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.3.3" date="2026-12-17">
       <description>
         <ul>

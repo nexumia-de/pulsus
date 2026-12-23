@@ -3,7 +3,7 @@ type: Reference
 title: Bundled dependencies
 description: Pulsus bundles only phosh-toolkit's shared package; everything else comes from the GNOME runtime.
 tags: [dependencies, licensing, flatpak]
-generated: { by: claude-code/2.1.357, at: 2026-12-23T15:20:00Z }
+generated: { by: claude-code/2.1.357, at: 2026-12-23T18:30:00Z }
 ---
 
 # Rules
@@ -17,7 +17,7 @@ installs no licence files.
 
 | Module | Version | Licence | Licence files |
 |---|---|---|---|
-| `phosh-toolkit` | tag `v0.22.0` (commit `9d6051d`) | GPL-3.0-or-later (own code, same author) | `LICENSE` → `/app/share/licenses/<app id>/phosh-toolkit/` |
+| `phosh-toolkit` | tag `v0.23.0` (commit `36a1749`) | GPL-3.0-or-later (own code, same author) | `LICENSE` → `/app/share/licenses/<app id>/phosh-toolkit/` |
 
 Only `lib/phosh_toolkit/` is installed; Pulsus uses `settings`
 (`JsonStore`, `app_dir`), `style` (light/dark)
@@ -32,6 +32,9 @@ and, since `v0.22.0`, `closing` (closed pages and dialogs are freed,
 [closed pages](../../phosh-toolkit/docs/closed-pages.md)) with `weakly`
 from `widgets`: a widget that connects a child or a gesture of its own to
 its own method does it through `weakly()`, or it is never freed.
+Never pin `v0.22.0`: with the PyGObject of the GNOME 51 runtime (3.58.1) its
+`weakly()` drops the tap on a chart and on Report a Problem's rows and buttons
+([#80](https://github.com/nexumia-de/pulsus/issues/80)).
 GPL-3.0-or-later code may be combined with Pulsus's AGPL-3.0-or-later
 (section 13 of both licences).
 

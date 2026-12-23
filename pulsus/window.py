@@ -4,6 +4,7 @@ import logging
 from datetime import date
 
 from gi.repository import Adw, Gio, GLib, Gtk
+from phosh_toolkit import closing
 
 from pulsus import NAME, data
 from pulsus.metrics import BY_ID
@@ -22,6 +23,9 @@ class Window(Adw.ApplicationWindow):
         self.settings_store = settings_store
         self.settings = settings_store.load()
         self.nav = Adw.NavigationView()
+        # Closed pages and dialogs are freed (#78). None of them waits for a
+        # late answer; one that does asks closing.closed() first.
+        closing.Closer("pulsus").follow(self, self.nav)
         self.toasts = Adw.ToastOverlay(child=self.nav)
         self.set_content(self.toasts)
         self.today = None

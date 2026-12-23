@@ -41,6 +41,7 @@ class Application(Adw.Application):
         self.source = None
         self.settings_store = None
         self.whats_new = None
+        self.about = None  # the About dialog while it is open
         for name, callback in (("about", self._on_about),
                                ("preferences", self._on_preferences),
                                ("show-workouts", self._on_show_workouts),
@@ -161,7 +162,11 @@ class Application(Adw.Application):
                                          data.searched_paths()))
             dialog.set_debug_info_filename("watch-health-data.txt")
         self.about = dialog
+        dialog.connect("closed", self._on_about_closed)
         dialog.present(self._window())
+
+    def _on_about_closed(self, *_):
+        self.about = None
 
 
 def main(argv):

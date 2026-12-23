@@ -3,7 +3,7 @@ type: Playbook
 title: Release channels
 description: Pulsus (stable, from tags v<version>) and Pulsus (Nightly) (de.nexumia.Pulsus.Devel, from every push to main), changelog fragments, and store screenshots from the demo person.
 tags: [release, nightly, flatpak, ci, changelog, screenshots]
-generated: { by: claude-code/2.1.318, at: 2026-11-04T19:30:00Z }
+generated: { by: claude-code/2.1.357, at: 2026-12-23T10:15:00Z }
 ---
 
 # Channels
@@ -33,6 +33,26 @@ Every pull request users notice adds a fragment to `changelog.d/`.
 The release workflow collects them into a release pull request
 (`release/v<version>`); merging it and pushing the tag publishes the
 stable app. 0.1.0 was tagged as `v0.1.0`.
+
+# Release notes in the app
+
+The app reads them from its installed metainfo (toolkit `whats_new` and
+`release_notes`; from the source tree the file in `data/`), at three
+places:
+
+- **Toast** "Updated to 0.5" with the button *What's New*, once, on the
+  first start after an update that brought a feature
+  ([rules](../../phosh-toolkit/docs/shared-connection.md#after-an-update-whats_new)).
+  The last version is kept in `whats-new.json` in the app's data
+  directory. The first version with this shows no toast: it knows no
+  earlier version yet.
+- **What's New** in the main menu (`app.whats-new`): the missed
+  releases, else the last five.
+- **About** dialog: the newest release.
+
+Fragments are therefore one sentence of at most 120 characters; the
+*Changelog* check fails longer ones. With `PULSUS_DEMO=1` the app's data
+directory is a new temporary one, so screenshots never show the toast.
 
 # Screenshots
 

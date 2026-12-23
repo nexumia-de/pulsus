@@ -21,19 +21,6 @@ from pulsus.data import location, source  # noqa: E402
 from pulsus.metrics import METRICS  # noqa: E402
 
 
-@pytest.fixture(scope="module")
-def app():
-    """One application for all tests: a second one with the same id can't
-    register on the session bus."""
-    from pulsus.main import Application
-    application = Application()
-    application.register(None)
-    Adw.init()
-    # A popped page leaves the stack at once, not after its animation.
-    Gtk.Settings.get_default().set_property("gtk-enable-animations", False)
-    yield application
-
-
 def iterate(times=20):
     ctx = GLib.MainContext.default()
     for _ in range(times):
@@ -933,7 +920,8 @@ def test_report_a_problem_is_in_the_menu_and_about_has_the_filled_form(
                for i in range(menu.get_n_items())]
     labels = [label for label, _ in entries]
     assert ("Report a Problem…", "app.report-problem") in entries
-    assert labels.index("Report a Problem…") + 1 == len(labels) - 1  # before About
+    assert ("What's New", "app.whats-new") in entries
+    assert labels[-3:-1] == ["Report a Problem…", "What's New"]  # above About
     app.activate_action("about", None)
     iterate()
     expected = feedback.issue_url(REPO, VERSION_LABEL)

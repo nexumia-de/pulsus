@@ -14,15 +14,22 @@ from pulsus import (APP_ID, NAME, NIGHTLY, REPO, REPO_URL,  # noqa: E402
 
 log = logging.getLogger("pulsus")
 
+# The release notes of a run from the source tree; the installed app reads
+# its installed metainfo.
+SOURCE_METAINFO = (Path(__file__).resolve().parent.parent / "data"
+                   / "de.nexumia.Pulsus.metainfo.xml")
+
 
 def demo_source():
     """PULSUS_DEMO=1: the made-up person of pulsus.demo, written to a
-    temporary directory, with temporary settings (screenshots)."""
+    temporary directory, with temporary settings and app data, so that
+    no toast after an update gets into a screenshot."""
     from pulsus import demo
     from pulsus.data.source import Source
     directory = Path(tempfile.mkdtemp(prefix="pulsus-demo-"))
     os.environ["XDG_CONFIG_HOME"] = str(directory / "config")
     os.environ["XDG_CACHE_HOME"] = str(directory / "cache")
+    os.environ["XDG_DATA_HOME"] = str(directory / "data")
     path = demo.create(directory / "amazfish.kexi")
     return Source(path, watch=False)
 
@@ -33,6 +40,7 @@ class Application(Adw.Application):
                          flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
         self.source = None
         self.settings_store = None
+        self.whats_new = None
         for name, callback in (("about", self._on_about),
                                ("preferences", self._on_preferences),
                                ("show-workouts", self._on_show_workouts),
@@ -71,11 +79,14 @@ class Application(Adw.Application):
         else:
             self.source = Source()
         self.settings_store = settings.Store()
-        from phosh_toolkit import feedback, style
+        from phosh_toolkit import feedback, style, whats_new
         style.apply(self.settings_store.load().style)
         # "Report a Problem…": app.report-problem (docs/dependencies.md).
         feedback.install(self, repo=REPO, app_name=NAME,
                          version=VERSION_LABEL)
+        # app.whats-new: what the last updates brought; do_activate shows a
+        # toast after an update (docs/release-channels.md).
+        self.whats_new = whats_new.install(self, source=SOURCE_METAINFO)
 
     def do_activate(self):
         from pulsus.window import Window
@@ -87,6 +98,7 @@ class Application(Adw.Application):
             if NIGHTLY:
                 window.add_css_class("devel")
         window.present()
+        self.whats_new.announce(window.toasts.add_toast)
 
     def _window(self):
         return self.props.active_window
@@ -122,7 +134,7 @@ class Application(Adw.Application):
             PreferencesDialog(window).present(window)
 
     def _on_about(self, *_):
-        from phosh_toolkit import feedback
+        from phosh_toolkit import feedback, release_notes
         dialog = Adw.AboutDialog(
             application_name=NAME,
             application_icon=APP_ID,
@@ -137,6 +149,8 @@ class Application(Adw.Application):
                      "it. Not affiliated with the Amazfish project or the watch "
                      "maker. Not a medical device.",
         )
+        # "What's New": the notes of the newest release.
+        release_notes.add_to(dialog, APP_ID, SOURCE_METAINFO)
         dialog.add_link("Support Development", SUPPORT_URL)
         window = self._window()
         if window is not None:

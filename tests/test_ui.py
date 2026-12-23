@@ -72,7 +72,11 @@ def test_today_metrics_and_workouts(app, demo_db, tmp_path):
     for metric in METRICS:
         card = today.metric_cards[metric.id]
         assert card.get_parent().get_visible(), metric.id
-        assert card.value.get_label() not in ("", "–"), metric.id
+        # Shortly after midnight the new day has no resting heart rate yet:
+        # it needs 30 asleep minutes (tests/test_data.py, #69).
+        measured = today.day in getattr(window.source.store, metric.daily)(today.day, today.day)
+        assert measured or metric.id == "heart-rate", metric.id
+        assert (card.value.get_label() not in ("", "–")) == measured, metric.id
     assert today.workout_card.get_parent().get_visible()
     assert not today.banner.get_revealed()
     assert not today.next.get_sensitive()
@@ -161,6 +165,20 @@ def test_today_metrics_and_workouts(app, demo_db, tmp_path):
     iterate()
     assert "12,000" in today.metric_cards["steps"].context.get_label()
     assert settings.Store().load().step_goal == 12000
+    window.destroy()
+
+
+def test_today_just_after_midnight_has_no_resting_heart_rate_yet(app, tmp_path):
+    """#69: the data ends at 00:00 today, whatever time the test runs."""
+    from datetime import date, datetime, time
+    from pulsus import demo
+    midnight = datetime.combine(date.today(), time())
+    window = new_window(app, demo.create(tmp_path / "amazfish.kexi", now=midnight, days=10))
+    cards = window.today.metric_cards
+    assert [m.id for m in METRICS if cards[m.id].value.get_label() == "–"] == ["heart-rate"]
+    context = cards["heart-rate"].context.get_label()
+    assert context.startswith("Latest ") and context.endswith(
+        "Too few readings while asleep for a resting heart rate."), context
     window.destroy()
 
 
@@ -380,12 +398,15 @@ def test_new_snapshot_refreshes_the_pages(app, tmp_path):
     window.destroy()
 
 
-def test_a_failed_snapshot_shows_a_banner_with_try_again(app, tmp_path):
+def test_a_failed_snapshot_shows_a_banner_with_try_again(app, tmp_path, monkeypatch):
     """After a good snapshot, a failing one keeps the old data but says
     so instead of sending the user to Amazfish (#33)."""
+    import errno
     import sqlite3
     import time
+    from pathlib import Path
     from pulsus import demo
+    from pulsus.data import location
     db = demo.create(tmp_path / "amazfish.kexi", days=20)
     window = new_window(app, db)
     old = window.source.store
@@ -395,8 +416,13 @@ def test_a_failed_snapshot_shows_a_banner_with_try_again(app, tmp_path):
     con.commit()
     con.close()
     cache = settings.cache_dir()
-    cache.chmod(0o500)          # stands in for full storage
-    try:
+
+    def storage_full(_source, target):   # permissions would not stop root
+        Path(target).write_bytes(b"half")
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    with monkeypatch.context() as full:
+        full.setattr(location.shutil, "copyfile", storage_full)
         window.source.refresh()
         iterate()
         banner = window.today.banner
@@ -411,8 +437,6 @@ def test_a_failed_snapshot_shows_a_banner_with_try_again(app, tmp_path):
         banner.emit("button-clicked")   # still failing
         iterate()
         assert banner.get_revealed()
-    finally:
-        cache.chmod(0o700)
     banner.emit("button-clicked")
     iterate()
     assert window.source.error is None

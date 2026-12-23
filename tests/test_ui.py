@@ -72,7 +72,11 @@ def test_today_metrics_and_workouts(app, demo_db, tmp_path):
     for metric in METRICS:
         card = today.metric_cards[metric.id]
         assert card.get_parent().get_visible(), metric.id
-        assert card.value.get_label() not in ("", "–"), metric.id
+        # Shortly after midnight the new day has no resting heart rate yet:
+        # it needs 30 asleep minutes (tests/test_data.py, #69).
+        measured = today.day in getattr(window.source.store, metric.daily)(today.day, today.day)
+        assert measured or metric.id == "heart-rate", metric.id
+        assert (card.value.get_label() not in ("", "–")) == measured, metric.id
     assert today.workout_card.get_parent().get_visible()
     assert not today.banner.get_revealed()
     assert not today.next.get_sensitive()
@@ -161,6 +165,20 @@ def test_today_metrics_and_workouts(app, demo_db, tmp_path):
     iterate()
     assert "12,000" in today.metric_cards["steps"].context.get_label()
     assert settings.Store().load().step_goal == 12000
+    window.destroy()
+
+
+def test_today_just_after_midnight_has_no_resting_heart_rate_yet(app, tmp_path):
+    """#69: the data ends at 00:00 today, whatever time the test runs."""
+    from datetime import date, datetime, time
+    from pulsus import demo
+    midnight = datetime.combine(date.today(), time())
+    window = new_window(app, demo.create(tmp_path / "amazfish.kexi", now=midnight, days=10))
+    cards = window.today.metric_cards
+    assert [m.id for m in METRICS if cards[m.id].value.get_label() == "–"] == ["heart-rate"]
+    context = cards["heart-rate"].context.get_label()
+    assert context.startswith("Latest ") and context.endswith(
+        "Too few readings while asleep for a resting heart rate."), context
     window.destroy()
 
 

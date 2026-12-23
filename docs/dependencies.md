@@ -3,7 +3,7 @@ type: Reference
 title: Bundled dependencies
 description: Pulsus bundles only phosh-toolkit's shared package; everything else comes from the GNOME runtime.
 tags: [dependencies, licensing, flatpak]
-generated: { by: claude-code/2.1.357, at: 2026-12-23T10:15:00Z }
+generated: { by: claude-code/2.1.357, at: 2026-12-23T15:20:00Z }
 ---
 
 # Rules
@@ -17,7 +17,7 @@ installs no licence files.
 
 | Module | Version | Licence | Licence files |
 |---|---|---|---|
-| `phosh-toolkit` | tag `v0.21.0` (commit `f4227c0`) | GPL-3.0-or-later (own code, same author) | `LICENSE` → `/app/share/licenses/<app id>/phosh-toolkit/` |
+| `phosh-toolkit` | tag `v0.22.0` (commit `9d6051d`) | GPL-3.0-or-later (own code, same author) | `LICENSE` → `/app/share/licenses/<app id>/phosh-toolkit/` |
 
 Only `lib/phosh_toolkit/` is installed; Pulsus uses `settings`
 (`JsonStore`, `app_dir`), `style` (light/dark)
@@ -27,7 +27,11 @@ and, since `v0.8.1`, `feedback` (Report a Problem…, with its `http`,
 `feedback_github` modules;
 [feedback](../../phosh-toolkit/docs/feedback.md)) and, since `v0.21.0`,
 `whats_new` with `whats_new_dialog` and `release_notes`
-([release notes in the app](release-channels.md#release-notes-in-the-app)).
+([release notes in the app](release-channels.md#release-notes-in-the-app))
+and, since `v0.22.0`, `closing` (closed pages and dialogs are freed,
+[closed pages](../../phosh-toolkit/docs/closed-pages.md)) with `weakly`
+from `widgets`: a widget that connects a child or a gesture of its own to
+its own method does it through `weakly()`, or it is never freed.
 GPL-3.0-or-later code may be combined with Pulsus's AGPL-3.0-or-later
 (section 13 of both licences).
 

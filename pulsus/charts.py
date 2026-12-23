@@ -7,6 +7,7 @@ has a text alternative for screen readers.
 from dataclasses import dataclass, field
 
 from gi.repository import Adw, Gdk, Graphene, Gsk, Gtk, Pango
+from phosh_toolkit.widgets import weakly
 
 from pulsus import stats
 from pulsus.axes import label_stride, y_range
@@ -100,7 +101,8 @@ class Chart(Gtk.Widget):
         self.add_css_class("pulsus-chart")
         if not compact:
             click = Gtk.GestureClick()
-            click.connect("pressed", self._on_pressed)
+            # Weakly: the chart holds the gesture and would hold itself (#78).
+            click.connect("pressed", weakly(self._on_pressed))
             # Tap only: a horizontal drag here would take the swipe back
             # away from the navigation view.
             self.add_controller(click)

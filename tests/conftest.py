@@ -11,7 +11,7 @@ import pytest
 # the fallback.
 sys.path.append(str(Path(__file__).resolve().parents[2] / "phosh-toolkit" / "lib"))
 # "Report a Problem…" must never reach the real keyring: set for the whole
-# session, also for the module-scoped Application that outlives a test.
+# session, also for the session-scoped Application that outlives a test.
 os.environ["PHOSH_TOOLKIT_TEST_KEYRING"] = "memory"
 
 from pulsus import demo  # noqa: E402
@@ -28,3 +28,16 @@ def xdg(tmp_path, monkeypatch):
 @pytest.fixture(scope="session")
 def demo_db(tmp_path_factory):
     return demo.create(tmp_path_factory.mktemp("demo") / "amazfish.kexi")
+
+
+@pytest.fixture(scope="session")
+def app():
+    """One application for all tests: a second one with the same id can't
+    register on the session bus. Needs a display."""
+    from pulsus.main import Adw, Application, Gtk
+    application = Application()
+    application.register(None)
+    Adw.init()
+    # A popped page leaves the stack at once, not after its animation.
+    Gtk.Settings.get_default().set_property("gtk-enable-animations", False)
+    return application

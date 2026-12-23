@@ -40,6 +40,7 @@ class Window(Adw.ApplicationWindow):
         menu = Gio.Menu()
         menu.append("Preferences", "app.preferences")
         menu.append("Report a Problem…", "app.report-problem")
+        menu.append("What's New", "app.whats-new")
         menu.append(f"About {NAME}", "app.about")
         return menu
 

@@ -111,3 +111,9 @@ Health (Nightly) (seen 2026-11-22).
 - [ ] Merge the next release pull request (`release/v…`) and push its
       tag when the changes of this file's pull request should reach the
       stable app.
+
+# What's New after an update (#76)
+
+- [ ] On the phone, after the next update with a new feature that follows
+      the one adding What's New: the first start shows "Updated to …"
+      once, its button opens the notes, and the next start shows none.

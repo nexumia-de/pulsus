@@ -6,9 +6,10 @@ from pathlib import Path
 
 import pytest
 
-# The shared package from the sibling checkout (CI checks it out at the
-# commit the Flatpak manifest pins and sets PYTHONPATH).
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "phosh-toolkit" / "lib"))
+# The shared package. PYTHONPATH names the commit the Flatpak manifest pins
+# (CI, scripts/check.sh) and comes first; the sibling checkout is only
+# the fallback.
+sys.path.append(str(Path(__file__).resolve().parents[2] / "phosh-toolkit" / "lib"))
 # "Report a Problem…" must never reach the real keyring: set for the whole
 # session, also for the module-scoped Application that outlives a test.
 os.environ["PHOSH_TOOLKIT_TEST_KEYRING"] = "memory"

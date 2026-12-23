@@ -1,0 +1,1 @@
+* **Fix**: `tests/conftest.py` puts the sibling phosh-toolkit checkout last in `sys.path` instead of first. With `scripts/check.sh`, a cloud session tested against the sibling's `main` instead of the commit the manifest pins; the sibling is now only the fallback. [Development environment](../dev-environment.md#check) (nexumia-de/phosh-toolkit#177).

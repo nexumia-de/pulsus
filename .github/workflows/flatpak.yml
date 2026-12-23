@@ -10,7 +10,7 @@ jobs:
   flatpak:
     permissions:
       contents: write
-    uses: nexumia-de/phosh-toolkit/.github/workflows/flatpak.yml@8ce45addcb6f717e48f46230443a6bb15eadc98a # v0.15.0
+    uses: nexumia-de/phosh-toolkit/.github/workflows/flatpak.yml@c63e23fa5584613dcce7eca03afb8b955f701f81 # v0.20.0
     with:
       manifest: de.nexumia.Pulsus.yml
       # Tags publish Pulsus, every push to main publishes Pulsus (Nightly);

@@ -3,7 +3,7 @@ type: Playbook
 title: Development environment
 description: Hosts, host packages, and how to run, test, screenshot and build Pulsus, including the Flatpak against a read-only Amazfish folder.
 tags: [development, environment, testing, flatpak]
-generated: { by: claude-code/2.1.318, at: 2026-11-04T19:30:00Z }
+generated: { by: claude-code/2.1.357, at: 2026-12-23T08:50:00Z }
 ---
 
 # Hosts
@@ -35,10 +35,15 @@ packages, fetches phosh-toolkit at the commit the manifest pins into
 go to pytest (`scripts/check.sh tests/test_ui.py`). Shared description:
 [check command](../../phosh-toolkit/docs/check-command.md).
 
-Runs started together prepare `.phosh-toolkit/` one after the other.
-With the pinned toolkit 0.15.0 they can still meet at apt's lock
-(`/var/lib/apt/lists/lock`), because its `apt-install.sh` updates the
-package lists on every run; start the second one again then.
+The tests run through the pinned toolkit's `scripts/test-session.sh`: a
+session bus, a virtual display and an empty `XDG_RUNTIME_DIR` of their
+own. Do not call `dbus-run-session` alone inside a desktop or Phosh
+session: a document portal started by the tests then works on the user's
+own mount, and Flatpak apps can stop starting
+([why](../../phosh-toolkit/docs/check-command.md#the-session-of-the-tests)).
+
+Runs started together prepare `.phosh-toolkit/` one after the other;
+once the packages are installed, they no longer use apt.
 
 # Run, test, screenshot
 

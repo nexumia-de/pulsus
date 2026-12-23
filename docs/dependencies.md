@@ -3,7 +3,7 @@ type: Reference
 title: Bundled dependencies
 description: Pulsus bundles only phosh-toolkit's shared package; everything else comes from the GNOME runtime.
 tags: [dependencies, licensing, flatpak]
-generated: { by: claude-code/2.1.318, at: 2026-11-04T19:30:00Z }
+generated: { by: claude-code/2.1.357, at: 2026-12-23T08:50:00Z }
 ---
 
 # Rules
@@ -17,13 +17,14 @@ installs no licence files.
 
 | Module | Version | Licence | Licence files |
 |---|---|---|---|
-| `phosh-toolkit` | tag `v0.15.0` (commit `8ce45ad`) | GPL-3.0-or-later (own code, same author) | `LICENSE` → `/app/share/licenses/<app id>/phosh-toolkit/` |
+| `phosh-toolkit` | tag `v0.20.0` (commit `c63e23f`) | GPL-3.0-or-later (own code, same author) | `LICENSE` → `/app/share/licenses/<app id>/phosh-toolkit/` |
 
 Only `lib/phosh_toolkit/` is installed; Pulsus uses `settings`
 (`JsonStore`, `app_dir`), `style` (light/dark)
 ([shared code](../../phosh-toolkit/docs/shared-connection.md#used-by))
 and, since `v0.8.1`, `feedback` (Report a Problem…, with its `http`,
-`keyring`, `feedback_dialog`, `feedback_report` and `feedback_github` modules;
+`keyring`, `tasks`, `collector`, `feedback_dialog`, `feedback_report` and
+`feedback_github` modules;
 [feedback](../../phosh-toolkit/docs/feedback.md)).
 GPL-3.0-or-later code may be combined with Pulsus's AGPL-3.0-or-later
 (section 13 of both licences).

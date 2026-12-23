@@ -35,6 +35,11 @@ packages, fetches phosh-toolkit at the commit the manifest pins into
 go to pytest (`scripts/check.sh tests/test_ui.py`). Shared description:
 [check command](../../phosh-toolkit/docs/check-command.md).
 
+Runs started together prepare `.phosh-toolkit/` one after the other.
+With the pinned toolkit 0.15.0 they can still meet at apt's lock
+(`/var/lib/apt/lists/lock`), because its `apt-install.sh` updates the
+package lists on every run; start the second one again then.
+
 # Run, test, screenshot
 
 ```sh

@@ -380,12 +380,15 @@ def test_new_snapshot_refreshes_the_pages(app, tmp_path):
     window.destroy()
 
 
-def test_a_failed_snapshot_shows_a_banner_with_try_again(app, tmp_path):
+def test_a_failed_snapshot_shows_a_banner_with_try_again(app, tmp_path, monkeypatch):
     """After a good snapshot, a failing one keeps the old data but says
     so instead of sending the user to Amazfish (#33)."""
+    import errno
     import sqlite3
     import time
+    from pathlib import Path
     from pulsus import demo
+    from pulsus.data import location
     db = demo.create(tmp_path / "amazfish.kexi", days=20)
     window = new_window(app, db)
     old = window.source.store
@@ -395,8 +398,13 @@ def test_a_failed_snapshot_shows_a_banner_with_try_again(app, tmp_path):
     con.commit()
     con.close()
     cache = settings.cache_dir()
-    cache.chmod(0o500)          # stands in for full storage
-    try:
+
+    def storage_full(_source, target):   # permissions would not stop root
+        Path(target).write_bytes(b"half")
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    with monkeypatch.context() as full:
+        full.setattr(location.shutil, "copyfile", storage_full)
         window.source.refresh()
         iterate()
         banner = window.today.banner
@@ -411,8 +419,6 @@ def test_a_failed_snapshot_shows_a_banner_with_try_again(app, tmp_path):
         banner.emit("button-clicked")   # still failing
         iterate()
         assert banner.get_revealed()
-    finally:
-        cache.chmod(0o700)
     banner.emit("button-clicked")
     iterate()
     assert window.source.error is None

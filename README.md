@@ -66,7 +66,7 @@ bash phosh-toolkit/setup.sh
 
 Run with `PYTHONPATH=../phosh-toolkit/lib python3 -m pulsus` (with a
 made-up person instead of your data: add `PULSUS_DEMO=1`), test with
-`xvfb-run -a python3 -m pytest`. Details:
+`scripts/check.sh`, the command CI runs. Details:
 [docs/dev-environment.md](docs/dev-environment.md).
 
 Agent rules: [AGENTS.md](AGENTS.md). Knowledge bundle:

@@ -3,7 +3,7 @@ type: Reference
 title: Bundled dependencies
 description: Pulsus bundles only phosh-toolkit's shared package; everything else comes from the GNOME runtime.
 tags: [dependencies, licensing, flatpak]
-generated: { by: claude-code/2.1.357, at: 2026-12-23T18:30:00Z }
+generated: { by: claude-code/2.1.358, at: 2026-12-28T14:40:00Z }
 ---
 
 # Rules
@@ -17,7 +17,7 @@ installs no licence files.
 
 | Module | Version | Licence | Licence files |
 |---|---|---|---|
-| `phosh-toolkit` | tag `v0.23.0` (commit `36a1749`) | GPL-3.0-or-later (own code, same author) | `LICENSE` → `/app/share/licenses/<app id>/phosh-toolkit/` |
+| `phosh-toolkit` | tag `v0.27.0` (commit `20aa356`) | GPL-3.0-or-later (own code, same author) | `LICENSE` → `/app/share/licenses/<app id>/phosh-toolkit/` |
 
 Only `lib/phosh_toolkit/` is installed; Pulsus uses `settings`
 (`JsonStore`, `app_dir`), `style` (light/dark)

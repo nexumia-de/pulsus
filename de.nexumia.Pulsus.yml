@@ -36,8 +36,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/nexumia-de/phosh-toolkit.git
-        tag: v0.23.0
-        commit: 36a1749d9ea9509a7a331c189d01909cecd7279f
+        tag: v0.27.0
+        commit: 20aa356d40c8901659c86b713b9e7dee06a1bd5b
         x-checker-data:
           type: git
           tag-pattern: ^v([\d.]+)$

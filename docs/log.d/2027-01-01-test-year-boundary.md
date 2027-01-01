@@ -1,0 +1,1 @@
+* **Fix**: `tests/test_ui.py::test_metric_pages_step_through_earlier_periods` failed on 1 and 2 January: two days back is last year, and the Today title then carries the year (`pulsus/today.py`), which the test did not expect. The test now expects it; the app is unchanged. Failed on 2027-01-01 before, passes now.

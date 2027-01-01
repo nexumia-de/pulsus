@@ -692,7 +692,9 @@ def test_metric_pages_step_through_earlier_periods(app, tmp_path):
     today.previous.emit("clicked")
     today.previous.emit("clicked")
     assert today.to_today_bar.get_revealed()
-    assert today.title.get_title() == text.short_day(today.day)
+    # Two days back is last year on 1 and 2 January; the title then says so.
+    year = "" if today.day.year == date.today().year else f" {today.day.year}"
+    assert today.title.get_title() == text.short_day(today.day) + year
     assert today.title.get_subtitle() == f"{today.day:%A}"
     # Only on the Today view.
     window.home.show("summary")

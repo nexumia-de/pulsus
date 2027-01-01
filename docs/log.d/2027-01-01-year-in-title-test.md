@@ -1,0 +1,1 @@
+* **Fix**: `test_metric_pages_step_through_earlier_periods` failed on 1 and 2 January: two days ago is then in the old year, and Today's title names the year ("30 Dec 2026"). The app was right; the test now expects the year on those days.

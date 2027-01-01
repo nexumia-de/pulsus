@@ -10,7 +10,7 @@ jobs:
   flatpak:
     permissions:
       contents: write
-    uses: nexumia-de/phosh-toolkit/.github/workflows/flatpak.yml@edb355f2c112309d5aa688ad970c1c598fa1dca9 # v0.30.0
+    uses: nexumia-de/phosh-toolkit/.github/workflows/flatpak.yml@6d8db82dc3313078a6a6e1546c675c7fb68af199 # v0.33.0
     with:
       manifest: de.nexumia.Pulsus.yml
       # Tags publish Pulsus, every push to main publishes Pulsus (Nightly);
@@ -18,5 +18,8 @@ jobs:
       release: true
       nightly: true
       publish-repo: nexumia-de/phosh-apps
+      # The tests also run inside the built Flatpak, on the GTK, libadwaita
+      # and Python users get (docs/dev-environment.md).
+      runtime-tests: require
     secrets:
       PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}

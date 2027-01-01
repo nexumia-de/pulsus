@@ -3,7 +3,7 @@ type: Playbook
 title: Development environment
 description: Hosts, host packages, and how to run, test, screenshot and build Pulsus, including the Flatpak against a read-only Amazfish folder.
 tags: [development, environment, testing, flatpak]
-generated: { by: claude-code/2.1.357, at: 2026-12-23T19:00:00Z }
+generated: { by: claude-code/2.1.358, at: 2027-01-01T16:40:00Z }
 ---
 
 # Hosts
@@ -45,25 +45,25 @@ own mount, and Flatpak apps can stop starting
 Runs started together prepare `.phosh-toolkit/` one after the other;
 once the packages are installed, they no longer use apt.
 
-# Tests with the runtime's PyGObject
+# Tests in the shipped runtime
 
-CI and the cloud image have Ubuntu's PyGObject 3.48; the GNOME 51 runtime
-has 3.58.1. Since 3.56 a widget's Python object can go while the widget is
-still shown, so a tap that is lost for this reason
-([#80](https://github.com/nexumia-de/pulsus/issues/80)) passes CI. After a
-new toolkit pin, or a change to how a widget connects its own handlers, run
-the tests with the newer version too, after `scripts/check.sh` has fetched
-the toolkit:
+`scripts/check.sh` runs the tests on Ubuntu's GTK 4.14, libadwaita 1.5,
+Python 3.12 and PyGObject 3.48; users get the GNOME 51 runtime with GTK
+4.24, libadwaita 1.10, Python 3.14 and PyGObject 3.58. A fault can show
+only there: a lost tap ([#80](https://github.com/nexumia-de/pulsus/issues/80))
+passed on Ubuntu. So the Flatpak workflow also runs the tests inside the
+bundle it just built, on x86_64 and aarch64 (`runtime-tests: require` in
+`.github/workflows/flatpak.yml`); a failure fails *Flatpak OK*. By hand,
+after [building and installing the Flatpak](#flatpak) from the same commit:
 
 ```sh
-sudo apt-get install gcc pkg-config python3-dev python3-venv libgirepository-2.0-dev libcairo2-dev
-/usr/bin/python3.12 -m venv /tmp/pygobject
-/tmp/pygobject/bin/pip install PyGObject==3.58.1 pytest
-PYTHONPATH=$PWD/.phosh-toolkit/lib PHOSH_TOOLKIT_TEST_KEYRING=memory .phosh-toolkit/scripts/test-session.sh /tmp/pygobject/bin/python -m pytest
+../phosh-toolkit/scripts/test-in-runtime.sh de.nexumia.Pulsus
 ```
 
-`pip` needs `pypi.org` and `files.pythonhosted.org`. GTK and libadwaita
-stay Ubuntu's (4.14 and 1.5), so this does not replace the Flatpak.
+Arguments after the app id go to pytest. Start it after `scripts/check.sh`,
+not with it, while packages are still missing: both call apt. How it works
+and what tests trip over there:
+[tests in the shipped runtime](../../phosh-toolkit/docs/runtime-tests.md).
 
 # Run, test, screenshot
 

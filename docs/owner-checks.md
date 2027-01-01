@@ -117,3 +117,7 @@ Health (Nightly) (seen 2026-11-22).
 - [ ] On the phone, after the next update with a new feature that follows
       the one adding What's New: the first start shows "Updated to …"
       once, its button opens the notes, and the next start shows none.
+
+# Required check "flatpak / Flatpak OK" (repository settings)
+
+- [ ] Re-import `.github/rulesets/main.json` (Settings → Rules → Rulesets → Import a ruleset, then delete the older ruleset for `main`), so `flatpak / Flatpak OK` replaces the three Flatpak job checks. (owner only: repository settings)
